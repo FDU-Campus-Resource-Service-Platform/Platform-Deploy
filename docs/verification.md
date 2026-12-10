@@ -49,3 +49,20 @@
 ## 后续三环境准备更新
 
 TEST/PROD 中间件及 1Panel 已安装，独立 Nacos YAML、网关路由、registry 内网访问及 Jenkins SSH 凭据已验证。两个环境尚未启动业务服务，DEV 应用未更新。流水线改为 DEPLOY_ENVIRONMENT 选择环境，PROD 使用 TEST 当前镜像并人工确认；修改后的流水线已通过 Jenkins 语法校验。完整记录和入口见 [TEST/PROD 基础设施准备](test-prod-infrastructure.md)。
+
+## 本机联调调整验收
+
+此节更新前文关于服务间网关调用、个人电脑回连及当前 DEV 版本的结论。后端 PR #3 已合并；本次修改在两个仓库的 `feat/local-service-isolation` 分支，尚待团队合并。
+
+- 参考 Wisepen 的 Feign 服务名发现、common LoadBalancer 和 `dev.properties`。个人进程只调用同标识的本机服务，服务器只调用公共实例；未部署服务器到个人电脑的反向通道。
+- 个人服务注册 `127.0.0.1`，服务发现 group 为 `DEVELOPER_<标识>`；配置仍从 `DEFAULT_GROUP` 读取。本机缺少依赖时返回服务不可用，不回退服务器或其他开发者实例。实机探测确认不同个人 group 可同时保留相同 IP/端口；只换 cluster 会覆盖，已排除该路径。
+- 身份、资源、支撑 API 的 Feign 契约已移除固定网关 URL。DEV Nacos 四份 resource/support YAML 中旧 `identity.service-url` 已删除并回读；数据库密码和业务 Token 保留。
+- APISIX 的六条服务路由只选择无 developer 标签的公共实例。真实 Lua 测试覆盖请求携带开发者标识及仅剩个人实例两种情况，分别选择服务器和返回 503。
+- 本机全仓 `mvn clean verify` 成功；个人 group 修正后 common 11 项测试通过，Jenkins `PlatformCloud #9` 对最终后端提交再次完成全仓验证、构建、推送和归档。
+- 两个独立本机 Java 进程通过 DEV Nacos 完成支撑服务到身份服务的 Feign 授权调用。探测使用隔离 H2 数据库并关闭 Nacos 配置加载，验证实际注册、发现和本机 HTTP 调用；不能据此认定公网 MySQL 链路已恢复。临时进程已停止。
+- Python 部署测试 8 项、三环境六组 Compose 校验、真实 APISIX 容器 Lua 测试 2 项通过。
+- Jenkins `Platform-Deploy #4` SUCCESS。DEV 当前后端 `a67d12e060af99d6138a0ffd0392301869b77368`，发布配置 `4828b391e0d4148153e4812cf8b23d0bcf25ac09`，镜像清单见 `releases/dev-local-service-isolation.json`；三个 D 容器 healthy，公共 Nacos 注册健康。
+- 网关登录、当前用户、角色、资源目录、通知及审计读取通过；请求携带 `X-Developer` 时仍返回 baseline，支撑服务的身份授权直连成功。探测会话已退出。
+- 本次仅更新 DEV 应用、DEV Nacos 和 DEV 网关，未修改 TEST/PROD 实机。服务器原有 Jenkins 配置与仓库一致，切换前已备份并保存 Git stash，未丢弃。
+
+当前边界：本机仍需验证通过真实 DEV MySQL 的完整启动；前文记录的公网握手超时不能由本次 H2 探测排除。M1 代码已合并，但本次发布清单仍仅包含三个 D 服务，未启动 M1 容器。本机调试 M1 时应同时启动身份和资源服务。
