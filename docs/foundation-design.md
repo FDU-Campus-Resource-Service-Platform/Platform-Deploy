@@ -19,3 +19,7 @@ DEV 使用现有 113.44.243.40；TEST 1.92.103.87、PROD 123.249.119.155 本次�
 ## 验收边界
 
 所有 Compose 三环境均可解析；后端全仓 verify；发布记录校验和失败回退测试；DEV 实际构建、推送镜像、部署、接口检查；凭证与生成物不跟踪。TEST/PROD 的实际初始化、个人电脑网络反向连通和前端业务实现明确记录为后续工作。基础镜像和 Jenkins 插件版本在成功构建后记录锁文件。
+
+## 2026-12-10 后续范围更新
+
+根据新指令实际初始化 TEST 与 PROD 基础设施；Jenkins 和 registry 留在 DEV，三环境独立保存数据和 Nacos 配置。将后端 DEPLOY_DEV 开关替换为 DEPLOY_ENVIRONMENT 选择框，DEV/TEST 构建后调用部署任务；PROD 晋级 TEST 当前镜像，不重建，并由操作者确认验收。相较每次重建 PROD，这保证生产镜像与 TEST 一致；相较人工复制 release.json，自动读取 TEST 实际部署记录减少操作步骤。DEV 应用及首次 TEST/PROD 业务发布由操作者执行。

@@ -43,6 +43,24 @@ class ReleaseTest(unittest.TestCase):
         self.assertTrue(all(call.args[0].endswith('/login') or '/configs?' in call.args[0]
                             for call in request.call_args_list))
 
+    def test_nacos_readback_waits_for_first_publish_cache(self):
+        import urllib.error
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            (directory/'nacos/configs').mkdir(parents=True)
+            (directory/'nacos/configs/platform-identity-service-prod.yaml').write_text('server: {}')
+            platform = object.__new__(module.Platform)
+            platform.env_file = directory/'.env'
+            platform.values = {'NACOS_SERVER_ADDR': '127.0.0.1:8848', 'NACOS_USERNAME': 'nacos', 'NACOS_PASSWORD': 'test'}
+            missing = urllib.error.HTTPError('http://nacos/configs', 404, 'cache not ready', {}, None)
+            with unittest.mock.patch.object(module, 'ROOT', directory), \
+                 unittest.mock.patch.object(module, 'render_nacos', return_value='server: {}'), \
+                 unittest.mock.patch.object(module.time, 'sleep') as sleep, \
+                 unittest.mock.patch.object(module, 'request', side_effect=[
+                     '{"accessToken":"test-token"}', missing, 'true', missing, 'server: {}']):
+                platform.publish_nacos()
+                sleep.assert_called_once_with(0.5)
+
     def test_rejects_mutable_image_tag(self):
         data = release()
         data['images']['identity'] = 'example/identity:latest'
@@ -84,7 +102,7 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(platform.compose.call_count, 2)
             platform.health.assert_not_called()
 
-    def test_prod_requires_tracked_test_approval_before_pulling_images(self):
+    def test_prod_requires_current_test_record_before_pulling_images(self):
         with tempfile.TemporaryDirectory() as temp:
             incoming = Path(temp)/'incoming.json'
             incoming.write_text(json.dumps(release()))
@@ -95,6 +113,14 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 platform.deploy(incoming)
             platform.compose.assert_not_called()
+
+    def test_prod_rejects_a_different_commit_or_digest_from_test(self):
+        incoming = release()
+        tested = {**release(), 'environment': 'test', 'deployedAt': '2026-12-10T00:00:00+00:00'}
+        module.validate_tested_release(incoming, tested)
+        for change in ({'backendCommit': 'c' * 40}, {'images': release('d')['images']}, {'environment': 'dev'}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'currently deployed TEST'):
+                module.validate_tested_release(incoming, {**tested, **change})
 
 
 if __name__ == '__main__':

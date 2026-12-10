@@ -1,4 +1,4 @@
-"""Create the fixed, Nacos-backed API routes for the Dev services."""
+"""创建当前环境的 Nacos 服务路由；个人实例隔离仅用于 DEV。"""
 
 import json
 import os
@@ -21,30 +21,31 @@ HEADERS = {
     "X-API-KEY": ADMIN_KEY,
 }
 
+ENVIRONMENT = os.environ.get('ENVIRONMENT', 'dev')
 ROUTES = (
-    ("dev-platform-seat-service", ("/api/seat/*",), "platform-seat-service"),
+    (f"{ENVIRONMENT}-platform-seat-service", ("/api/seat/*",), "platform-seat-service"),
     (
-        "dev-platform-classroom-service",
+        f"{ENVIRONMENT}-platform-classroom-service",
         ("/api/classroom/*",),
         "platform-classroom-service",
     ),
     (
-        "dev-platform-maintenance-service",
+        f"{ENVIRONMENT}-platform-maintenance-service",
         ("/api/maintenance/*",),
         "platform-maintenance-service",
     ),
     (
-        "dev-platform-identity-service",
+        f"{ENVIRONMENT}-platform-identity-service",
         ("/api/identity/*",),
         "platform-identity-service",
     ),
     (
-        "dev-platform-resource-service",
+        f"{ENVIRONMENT}-platform-resource-service",
         ("/api/resources/*",),
         "platform-resource-service",
     ),
     (
-        "dev-platform-support-service",
+        f"{ENVIRONMENT}-platform-support-service",
         ("/api/support/*",),
         "platform-support-service",
     ),
@@ -115,7 +116,7 @@ def main() -> int:
                 with urllib.request.urlopen(request, timeout=10) as response:
                     if response.status not in (200, 201):
                         raise RuntimeError('APISIX rejected Jenkins route')
-            print(f"Configured and verified developer isolation on {len(ROUTES)} Dev APISIX routes.")
+            print(f"Configured and verified {len(ROUTES)} {ENVIRONMENT} APISIX routes; developer isolation: {os.environ.get('DEVELOPER_ISOLATION_ENABLED', 'false')}.")
             return 0
         except (OSError, urllib.error.URLError, urllib.error.HTTPError) as error:
             if attempt == 29:
