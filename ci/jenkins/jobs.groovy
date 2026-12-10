@@ -10,7 +10,6 @@ def organization = 'https://github.com/FDU-Campus-Resource-Service-Platform'
                 booleanParam('DEPLOY_IDENTITY_SERVICE', true, '构建并按需部署 D 身份权限服务')
                 booleanParam('DEPLOY_RESOURCE_SERVICE', true, '构建并按需部署 D 空间资源服务')
                 booleanParam('DEPLOY_SUPPORT_SERVICE', true, '构建并按需部署 D 通知审计服务；PROD 忽略三项服务勾选')
-                stringParam('DEPLOY_CONFIG_REF', System.getenv('PLATFORM_DEPLOY_CONFIG_REF') ?: 'main', 'Platform-Deploy 配置版本，使用管理员设置的默认版本即可')
             } else {
                 choiceParam('ENVIRONMENT', ['dev', 'test', 'prod'], '目标环境')
                 stringParam('RELEASE_URL', '', '后端构建产出的 release.json 地址；PROD 留空使用 TEST 当前版本')

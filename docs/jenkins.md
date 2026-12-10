@@ -12,7 +12,6 @@ Jenkins 入口：`http://113.44.243.40/jenkins/`。两个仓库各保留自己�
 | `DEPLOY_IDENTITY_SERVICE` | 构建并按需部署 D 身份权限服务 |
 | `DEPLOY_RESOURCE_SERVICE` | 构建并按需部署 D 空间资源服务 |
 | `DEPLOY_SUPPORT_SERVICE` | 构建并按需部署 D 通知审计服务 |
-| `DEPLOY_CONFIG_REF` | 部署仓库配置版本，通常为 `main` |
 | `PUBLISH_IMAGES` | 是否推送镜像并生成 release.json；DEV/TEST 必须勾选，取消时仍构建本地镜像 |
 | `DEPLOY_ENVIRONMENT=none` | 只构建，不部署 |
 | `DEPLOY_ENVIRONMENT=dev` | 测试、构建、推送镜像，然后自动部署 DEV |
@@ -41,7 +40,7 @@ Jenkins 私钥位于 DEV `/etc/platformcloud/ci/{dev,test,prod}.key`；对应公
 
 ## 修改流水线后
 
-Jenkins 后端任务通过 `PLATFORM_BACKEND_PIPELINE_REF` 固定流水线定义来源，默认 main；发布验收新流水线时可临时固定到待合并提交。`GIT_REF` 单独选择应用代码。先合并部署仓库和后端仓库的修改，再将固定来源更新为 main。更新 ci/jenkins/casc.yaml 和 jobs.groovy 后，在 Jenkins 的 Configuration as Code 页面重新加载，可刷新任务参数及凭据；无需部署 DEV 应用或重启中间件。本次已经重新加载并核对了环境选择参数。
+Jenkins 后端任务通过 `PLATFORM_BACKEND_PIPELINE_REF` 固定流水线定义来源，默认 main；发布验收新流水线时可临时固定到待合并提交。`GIT_REF` 单独选择应用代码。部署仓库版本通过管理员维护的 `PLATFORM_DEPLOY_CONFIG_REF` 固定，不在后端构建页面显示。先合并部署仓库和后端仓库的修改，再将固定来源更新为 main。更新 ci/jenkins/casc.yaml 和 jobs.groovy 后，在 Jenkins 的 Configuration as Code 页面重新加载，可刷新任务参数及凭据；更改容器环境变量需重建 Jenkins 容器。
 
 DEV 业务重新部署由操作者完成：选择 GIT_REF=main、勾选 PUBLISH_IMAGES、选择 DEPLOY_ENVIRONMENT=dev 后 Build。TEST 首次业务发布选择 test；TEST 成功并完成功能验收后选择 prod。
 
