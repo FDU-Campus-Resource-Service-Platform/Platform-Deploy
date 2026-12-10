@@ -15,4 +15,10 @@ Jenkins 使用 Docker CLI 访问宿主机 Docker socket，属于服务器管理�
 
 后端任务 `GIT_REF` 控制构建源码，`PUBLISH_IMAGES` 控制是否发布镜像，`DEPLOY_DEV` 控制是否更新 DEV。测试失败立即停止，不构建/部署。发布任务接收归档 `release.json`，不会重新编译代码。部署配置通过 Git 提交固定到目标机。
 
-PROD 的发布确认不会自动检查人工测试结论，管理员需选择已经在 TEST 验收的同一份归档。前端目前仍在独立业务开发，其流水线接入时应扩展发布记录与前端 Compose，不虚构现有前端发布成功。
+TEST 验收后将发布记录复制到 `releases/approved/<backendCommit>.json`，加上 `testedEnvironment: "test"` 和验收说明，再通过 Git 评审提交。PROD 脚本检查此记录与待发布的三个 digest 完全一致，Jenkins 发布阶段还需人工确认。记录存在表示团队记录了验收结论，不替代实际功能测试。前端目前仍在独立业务开发，其流水线接入时应扩展发布记录与前端 Compose，不虚构现有前端发布成功。
+
+## 网络与首次构建
+
+DEV 采用当前可达的国内 Maven 和插件镜像；Jenkins 核心固定 `2.580.3`，`plugins.lock.yaml` 固定全部 74 个插件及显式下载 URL。GitHub HTTPS 在这台服务器上有间歇性 TLS 中断，任务的失败日志会明确显示 checkout 阶段；重试前先检查连接。组织禁止部署密钥，因此不配置 SSH 绕过策略。Maven 依赖缓存持久化在 Jenkins home，首次下载较慢。
+
+公网入口 `http://113.44.243.40/jenkins/` 经 APISIX 转发，Jenkins 使用 `/jenkins` context path；不依赖浏览器访问新开放端口。安装 CI 组件运行 `sudo bash scripts/prepare-ci.sh`，已有环境文件的值不会被脚本重置。

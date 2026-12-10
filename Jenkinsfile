@@ -12,7 +12,7 @@ pipeline {
                 script {
                     if (!params.RELEASE_URL.startsWith(env.JENKINS_URL)) { error('请选择当前 Jenkins 后端构建归档的 release.json 地址') }
                     // 同机 Jenkins 读取自己的归档使用容器 loopback，避免云主机公网回环限制。
-                    def artifactUrl = params.RELEASE_URL.replace(env.JENKINS_URL, 'http://127.0.0.1:8080/')
+                    def artifactUrl = params.RELEASE_URL.replace(env.JENKINS_URL, 'http://127.0.0.1:8080/jenkins/')
                     withEnv(["RELEASE_URL=${artifactUrl}"]) {
                         withCredentials([usernamePassword(credentialsId: 'jenkins-artifact-reader', usernameVariable: 'ARTIFACT_USER', passwordVariable: 'ARTIFACT_TOKEN')]) {
                             sh 'curl --fail --silent --show-error --user "$ARTIFACT_USER:$ARTIFACT_TOKEN" "$RELEASE_URL" -o release.json'

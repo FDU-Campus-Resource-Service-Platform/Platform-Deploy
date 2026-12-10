@@ -101,6 +101,20 @@ def main() -> int:
         try:
             for route_id, paths, service in ROUTES:
                 request_route(route_id, paths, service)
+            if os.environ.get('ENVIRONMENT') == 'dev':
+                body = {
+                    'name': 'platform-jenkins', 'uris': ['/jenkins', '/jenkins/*'], 'priority': 100,
+                    'plugins': {'serverless-pre-function': {'phase': 'rewrite', 'functions': [
+                        'return function(conf, ctx) local core=require("apisix.core"); core.request.set_header(ctx,"X-Forwarded-Port","80"); core.request.set_header(ctx,"X-Forwarded-Proto","http"); end'
+                    ]}},
+                    'upstream': {'type': 'roundrobin', 'nodes': {'jenkins:8080': 1},
+                                 'timeout': {'connect': 5, 'send': 120, 'read': 120}},
+                }
+                request = urllib.request.Request(f'{ADMIN_BASE}/platform-jenkins',
+                    data=json.dumps(body).encode(), headers=HEADERS, method='PUT')
+                with urllib.request.urlopen(request, timeout=10) as response:
+                    if response.status not in (200, 201):
+                        raise RuntimeError('APISIX rejected Jenkins route')
             print(f"Configured and verified developer isolation on {len(ROUTES)} Dev APISIX routes.")
             return 0
         except (OSError, urllib.error.URLError, urllib.error.HTTPError) as error:

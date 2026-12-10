@@ -25,9 +25,16 @@ services:
     entrypoint: ["sh", "-c", "update-ca-certificates >/dev/null && exec /usr/bin/tini -- /usr/local/bin/jenkins.sh"]
     environment:
       JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Xms256m -Xmx768m
+      JENKINS_OPTS: --prefix=/jenkins
+      MAVEN_ARGS: --settings /var/jenkins_home/.m2/settings.xml -Dmaven.repo.local=/var/jenkins_home/.m2/repository
+      GIT_CONFIG_COUNT: "2"
+      GIT_CONFIG_KEY_0: http.version
+      GIT_CONFIG_VALUE_0: HTTP/1.1
+      GIT_CONFIG_KEY_1: http.lowSpeedTime
+      GIT_CONFIG_VALUE_1: "30"
       CASC_JENKINS_CONFIG: /var/jenkins_home/casc.yaml
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?JENKINS_ADMIN_PASSWORD required}
-      JENKINS_URL: http://113.44.243.40:18080/
+      JENKINS_URL: http://113.44.243.40/jenkins/
       PLATFORM_REGISTRY: ${PLATFORM_REGISTRY:-registry.113.44.243.40.sslip.io:15000}
       JAVA_IMAGE: ${JAVA_IMAGE:-docker.m.daocloud.io/library/eclipse-temurin:21-jre}
       REGISTRY_USER: ${REGISTRY_USER:-platform}
@@ -37,5 +44,11 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./ci/jenkins/casc.yaml:/var/jenkins_home/casc.yaml:ro
       - ./ci/jenkins/jobs.groovy:/var/jenkins_home/jobs.groovy:ro
+      - ./ci/jenkins/maven-settings.xml:/var/jenkins_home/.m2/settings.xml:ro
       - /etc/platformcloud/ci:/run/platform-ci:ro
       - /etc/platformcloud/registry-auth/ca.crt:/usr/local/share/ca-certificates/platform-registry.crt:ro
+    networks: [default, dev-app]
+networks:
+  dev-app:
+    external: true
+    name: platformcloud-dev_app

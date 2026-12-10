@@ -95,6 +95,11 @@ class Platform:
         release = validate_release(json.loads(Path(release_path).read_text(encoding='utf-8')))
         current_path = self.runtime / 'current.json'
         previous = json.loads(current_path.read_text()) if current_path.exists() else None
+        if self.environment == 'prod':
+            approval = ROOT / 'releases' / 'approved' / (release['backendCommit'] + '.json')
+            tested = validate_release(json.loads(approval.read_text(encoding='utf-8')))
+            if tested['images'] != release['images'] or tested.get('testedEnvironment') != 'test':
+                raise ValueError('PROD requires a Git-tracked TEST approval for exactly these image digests')
         image_env = self.images_env(release)
         self.compose('app', 'config', '--quiet', extra=image_env)
         self.compose('app', 'pull', *[f'platform-{key}-service' for key in SERVICES], extra=image_env)

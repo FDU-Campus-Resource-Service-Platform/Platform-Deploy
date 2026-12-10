@@ -57,6 +57,18 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(platform.compose.call_count, 2)
             platform.health.assert_not_called()
 
+    def test_prod_requires_tracked_test_approval_before_pulling_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            incoming = Path(temp)/'incoming.json'
+            incoming.write_text(json.dumps(release()))
+            platform = object.__new__(module.Platform)
+            platform.runtime = Path(temp)
+            platform.environment = 'prod'
+            platform.compose = Mock()
+            with self.assertRaises(FileNotFoundError):
+                platform.deploy(incoming)
+            platform.compose.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()
