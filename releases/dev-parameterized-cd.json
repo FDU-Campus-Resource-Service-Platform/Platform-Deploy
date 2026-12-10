@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "backendCommit": "29f5f59f2f9beeab1367a6c40871a3c09a7c1955",
+  "createdAt": "2026-12-10T11:13:55.369424+00:00",
+  "images": {
+    "identity": "registry.113.44.243.40.sslip.io:15000/platform-identity-service@sha256:7fb958fa29b7d096637666a430394633a412eb50cc8fd05aa3626bbcb9ea4e7b",
+    "resource": "registry.113.44.243.40.sslip.io:15000/platform-resource-service@sha256:7b5a08bd3c6201adeef53e8955a32b93255b7df4048032530562e3cff00a8903",
+    "support": "registry.113.44.243.40.sslip.io:15000/platform-support-service@sha256:62df6b22f6a6bbea3017181a39b4f1a9d3e731fc2dc7fec3986f6b3e869a01a2"
+  },
+  "serviceCommits": {
+    "identity": "a67d12e060af99d6138a0ffd0392301869b77368",
+    "resource": "a67d12e060af99d6138a0ffd0392301869b77368",
+    "support": "29f5f59f2f9beeab1367a6c40871a3c09a7c1955"
+  },
+  "updatedServices": [
+    "support"
+  ],
+  "environment": "dev",
+  "deployedAt": "2026-12-10T11:14:23.873124+00:00",
+  "deployCommit": "727bad4731cc11c352709d104fed9a83f71dc62a"
+}

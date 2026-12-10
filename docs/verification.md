@@ -66,3 +66,17 @@ TEST/PROD 中间件及 1Panel 已安装，独立 Nacos YAML、网关路由、reg
 - 本次仅更新 DEV 应用、DEV Nacos 和 DEV 网关，未修改 TEST/PROD 实机。服务器原有 Jenkins 配置与仓库一致，切换前已备份并保存 Git stash，未丢弃。
 
 当前边界：本机仍需验证通过真实 DEV MySQL 的完整启动；前文记录的公网握手超时不能由本次 H2 探测排除。M1 代码已合并，但本次发布清单仍仅包含三个 D 服务，未启动 M1 容器。本机调试 M1 时应同时启动身份和资源服务。
+
+
+## 参数化 CI/CD 验收（2026-12-10）
+
+- 一套 DEV Jenkins 和 registry；后端页面统一为 GIT_REF、DEPLOY_ENVIRONMENT、PUBLISH_IMAGES 和三个 D 服务勾选。旧 DEPLOY_DEV 移除；DEPLOY_CONFIG_REF 已从日常页面隐藏，由管理员环境变量固定。
+- 两份 Jenkinsfile 通过运行中 Declarative compiler 校验。镜像清单 3 项测试、部署脚本 14 项测试通过；两个仓库 GitHub CI 均通过。部分发布、首次环境全量要求、未选服务保留、失败仅回退选中服务、PROD 完整 TEST 版本约束已覆盖。
+- GitHub 拉取曾连续超时（#10～#12）。后续系统 DNS 下的 GitHub 访问恢复，#13 在未关闭 TLS 校验、未添加固定 IP 的情况下成功完成；不能据此保证今后网络不再波动。
+- PlatformCloud #13 SUCCESS，自动触发 Platform-Deploy #5 SUCCESS。只构建、推送和发布支撑服务，输入归档只有 support 镜像；部署端保存 schemaVersion=2 的完整三服务清单和逐服务源码提交。
+- 对照发布前快照，身份和资源服务的容器 ID、启动时间、镜像均未变化；仅支撑服务容器及镜像更新，三个服务均 healthy。登录、当前用户、角色、资源目录、通知、审计接口及退出会话通过。
+- 后端 feat/parameterized-cd 已同步 main 并解决流水线冲突，两个 PR 可合并。完成合并前，服务器流水线定义固定到已验证提交，部署配置通过管理员环境变量固定到功能分支；合并后管理员再切换两个来源为 main。
+- 本次未触发 TEST/PROD 业务发布；生产晋级的首次实际验收仍需 TEST 功能验收及人工确认。M1/M2/M3 尚未加入本次发布选择。
+
+- 最终页面去除管理员部署版本参数后，PlatformCloud #14 SUCCESS：固定新流水线定义，应用选择 main（29f5f59），只勾选 support；主分支应用代码不影响新流水线参数。自动调用 Platform-Deploy #6 SUCCESS，部署配置 727bad4，输出完整 deployed-release.json。
+- #14/#6 后再次核对 identity/resource 容器 ID 未变，support 独立更新且三服务 healthy；本轮完整部署记录见 releases/dev-parameterized-cd.json。当前 support 源码为 29f5f59，identity/resource 保留 a67d12e，逐服务版本已准确记录。
