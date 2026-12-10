@@ -27,11 +27,13 @@ services:
       JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Xms256m -Xmx768m
       JENKINS_OPTS: --prefix=/jenkins
       MAVEN_ARGS: --settings /var/jenkins_home/.m2/settings.xml -Dmaven.repo.local=/var/jenkins_home/.m2/repository
-      GIT_CONFIG_COUNT: "2"
+      GIT_CONFIG_COUNT: "3"
       GIT_CONFIG_KEY_0: http.version
       GIT_CONFIG_VALUE_0: HTTP/1.1
       GIT_CONFIG_KEY_1: http.lowSpeedTime
       GIT_CONFIG_VALUE_1: "30"
+      GIT_CONFIG_KEY_2: http.lowSpeedLimit
+      GIT_CONFIG_VALUE_2: "1"
       CASC_JENKINS_CONFIG: /var/jenkins_home/casc.yaml
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?JENKINS_ADMIN_PASSWORD required}
       JENKINS_URL: http://113.44.243.40/jenkins/
