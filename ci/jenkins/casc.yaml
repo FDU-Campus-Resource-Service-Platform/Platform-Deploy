@@ -17,6 +17,8 @@ jenkins:
             value: ${PLATFORM_REGISTRY}
           - key: JAVA_IMAGE
             value: ${JAVA_IMAGE}
+          - key: PLATFORM_DEPLOY_CONFIG_REF
+            value: ${PLATFORM_DEPLOY_CONFIG_REF:-main}
 security:
   globalJobDslSecurityConfiguration:
     useScriptSecurity: false

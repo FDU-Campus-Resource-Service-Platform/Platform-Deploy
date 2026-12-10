@@ -16,6 +16,80 @@ def release(digest='a'):
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_partial_release_keeps_unselected_images_and_their_original_commits(self):
+        old = release('c')
+        incoming = {'schemaVersion': 2, 'backendCommit': 'd' * 40,
+                    'images': {'resource': release('e')['images']['resource']},
+                    'serviceCommits': {'resource': 'd' * 40}}
+        merged = module.merge_release(incoming, old)
+        self.assertEqual(merged['images']['identity'], old['images']['identity'])
+        self.assertEqual(merged['images']['resource'], incoming['images']['resource'])
+        self.assertEqual(merged['serviceCommits'], {'identity': 'b' * 40, 'resource': 'd' * 40, 'support': 'b' * 40})
+
+    def test_first_deployment_requires_all_services(self):
+        incoming = {'schemaVersion': 2, 'backendCommit': 'b' * 40,
+                    'images': {'resource': release()['images']['resource']}, 'serviceCommits': {'resource': 'b' * 40}}
+        with self.assertRaisesRegex(ValueError, 'first deployment'):
+            module.merge_release(incoming, None)
+
+    def test_partial_deployment_only_updates_selected_container_and_records_complete_state(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            old = release('c')
+            (directory/'current.json').write_text(json.dumps(old), encoding='utf-8')
+            incoming = {'schemaVersion': 2, 'backendCommit': 'd' * 40,
+                        'images': {'support': release('e')['images']['support']}, 'serviceCommits': {'support': 'd' * 40}}
+            (directory/'incoming.json').write_text(json.dumps(incoming), encoding='utf-8')
+            platform = object.__new__(module.Platform)
+            platform.runtime = directory
+            platform.environment = 'dev'
+            platform.compose = Mock()
+            platform.health = Mock()
+            platform.deploy(directory/'incoming.json')
+            calls = platform.compose.call_args_list
+            self.assertEqual(calls[1].args, ('app', 'pull', 'platform-support-service'))
+            self.assertEqual(calls[2].args, ('app', 'up', '-d', '--no-deps', 'platform-support-service'))
+            current = json.loads((directory/'current.json').read_text(encoding='utf-8'))
+            self.assertEqual(set(current['images']), set(module.SERVICES))
+            self.assertEqual(current['images']['resource'], old['images']['resource'])
+            self.assertEqual(current['updatedServices'], ['support'])
+            self.assertEqual(json.loads((directory/'previous.json').read_text(encoding='utf-8')), old)
+
+    def test_prod_accepts_full_test_snapshot_with_mixed_service_versions(self):
+        tested = {**module.merge_release(release(), None), 'environment': 'test', 'deployedAt': '2026-12-10T00:00:00Z'}
+        tested['serviceCommits']['support'] = 'c' * 40
+        module.validate_tested_release(tested, tested)
+        altered = {**tested, 'serviceCommits': {**tested['serviceCommits'], 'support': 'd' * 40}}
+        with self.assertRaisesRegex(ValueError, 'currently deployed TEST'):
+            module.validate_tested_release(altered, tested)
+
+    def test_partial_release_cannot_be_promoted_to_prod(self):
+        incoming = {'schemaVersion': 2, 'backendCommit': 'b' * 40,
+                    'images': {'support': release()['images']['support']}, 'serviceCommits': {'support': 'b' * 40}}
+        with self.assertRaisesRegex(ValueError, 'complete release'):
+            module.validate_tested_release(incoming, {**release(), 'environment': 'test', 'deployedAt': 'now'})
+
+    def test_failed_partial_deployment_restores_only_selected_service(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            old = release('c')
+            (directory/'current.json').write_text(json.dumps(old), encoding='utf-8')
+            incoming = {'schemaVersion': 2, 'backendCommit': 'd' * 40,
+                        'images': {'resource': release('e')['images']['resource']},
+                        'serviceCommits': {'resource': 'd' * 40}}
+            (directory/'incoming.json').write_text(json.dumps(incoming), encoding='utf-8')
+            platform = object.__new__(module.Platform)
+            platform.runtime = directory
+            platform.environment = 'dev'
+            platform.compose = Mock()
+            platform.health = Mock(side_effect=[RuntimeError('failed health'), None])
+            with self.assertRaisesRegex(RuntimeError, 'failed health'):
+                platform.deploy(directory/'incoming.json')
+            self.assertEqual(platform.compose.call_args.args,
+                             ('app', 'up', '-d', '--no-deps', 'platform-resource-service'))
+            self.assertEqual(platform.compose.call_args.kwargs['extra']['RESOURCE_IMAGE'], old['images']['resource'])
+            self.assertEqual(json.loads((directory/'current.json').read_text(encoding='utf-8')), old)
+
     def test_local_and_container_nacos_yaml_have_literal_addresses(self):
         values = {'NACOS_SERVER_ADDR': '127.0.0.1:8848', 'SSH_HOST': '113.44.243.40',
                   'MYSQL_ROOT_PASSWORD': 'test-db-secret', 'IDENTITY_BOOTSTRAP_PASSWORD': 'test-admin-secret',

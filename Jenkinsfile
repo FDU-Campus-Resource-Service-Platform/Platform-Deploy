@@ -40,6 +40,12 @@ pipeline {
                     def validationCommand = "python3 scripts/deploy.py --env ${params.ENVIRONMENT} validate-release --release release.json" +
                         (params.ENVIRONMENT == 'prod' ? ' --tested-release tested-release.json' : '')
                     sh validationCommand
+                    sh '''python3 - <<'PY'
+import json
+with open('release.json', encoding='utf-8') as source:
+    release = json.load(source)
+print('本次镜像服务：' + ', '.join(release['images']))
+PY'''
                     archiveArtifacts artifacts: 'release.json', fingerprint: true
                 }
             }
@@ -50,6 +56,18 @@ pipeline {
         }
         stage('Deploy release') {
             steps {
+                script {
+                    if (params.ENVIRONMENT == 'prod') {
+                        // 人工确认期间 TEST 可能更新；确认后重新读取并核对，不能发布已失效的测试记录。
+                        withCredentials([sshUserPrivateKey(credentialsId: 'platform-test-ssh', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
+                            sh '''
+                                scp -i "$SSH_KEY" -o UserKnownHostsFile=/run/platform-ci/known_hosts -o StrictHostKeyChecking=yes \
+                                  "$SSH_USER@1.92.103.87:/opt/platformcloud/Platform-Deploy/.runtime/test/current.json" tested-release.json
+                            '''
+                        }
+                        sh 'python3 scripts/deploy.py --env prod validate-release --release release.json --tested-release tested-release.json'
+                    }
+                }
                 withCredentials([sshUserPrivateKey(credentialsId: "platform-${params.ENVIRONMENT}-ssh", keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
                     sh '''
                         set -eu
@@ -62,10 +80,11 @@ pipeline {
                             scp $SSH_OPTIONS tested-release.json "$SSH_USER@$TARGET_HOST:/opt/platformcloud/Platform-Deploy/.runtime/tested-release.json"
                         fi
                         ssh $SSH_OPTIONS "$SSH_USER@$TARGET_HOST" "cd /opt/platformcloud/Platform-Deploy && git fetch origin && git checkout --detach $DEPLOY_COMMIT && python3 scripts/deploy.py --env $ENVIRONMENT deploy --release .runtime/incoming.json"
+                        scp $SSH_OPTIONS "$SSH_USER@$TARGET_HOST:/opt/platformcloud/Platform-Deploy/.runtime/$ENVIRONMENT/current.json" deployed-release.json
                     '''
                 }
             }
         }
     }
-    post { success { archiveArtifacts artifacts: 'release.json', fingerprint: true } }
+    post { success { archiveArtifacts artifacts: 'release.json,deployed-release.json', fingerprint: true } }
 }

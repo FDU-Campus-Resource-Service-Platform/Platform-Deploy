@@ -30,23 +30,47 @@ def load_env(path):
     return values
 
 
-def validate_release(release):
-    if release.get('schemaVersion') != 1 or not re.fullmatch(r'[0-9a-f]{40}', release.get('backendCommit', '')):
-        raise ValueError('Release requires schemaVersion=1 and a full backend Git commit')
+def validate_release(release, complete=False):
+    if release.get('schemaVersion') not in (1, 2) or not re.fullmatch(r'[0-9a-f]{40}', release.get('backendCommit', '')):
+        raise ValueError('Release requires schemaVersion=1/2 and a full backend Git commit')
     images = release.get('images', {})
-    if set(images) != set(SERVICES):
-        raise ValueError('Release must include identity, resource and support images')
+    if not images or not set(images) <= set(SERVICES):
+        raise ValueError('Release must include known D service images')
+    if (complete or release['schemaVersion'] == 1) and set(images) != set(SERVICES):
+        raise ValueError('A complete release must include identity, resource and support images')
     for service, image in images.items():
         if not re.fullmatch(r'[A-Za-z0-9.:_/-]+@sha256:[0-9a-f]{64}', image):
             raise ValueError(f'{service}: use an immutable repository@sha256:digest image')
+    if release['schemaVersion'] == 2:
+        commits = release.get('serviceCommits', {})
+        if set(commits) != set(images) or any(not re.fullmatch(r'[0-9a-f]{40}', value) for value in commits.values()):
+            raise ValueError('Release requires a full Git commit for each service image')
     return release
+
+
+def service_commits(release):
+    return release.get('serviceCommits', {key: release['backendCommit'] for key in release['images']})
+
+
+def merge_release(incoming, current):
+    """部分发布保留未选服务的镜像和源码版本；首次部署必须包含所有 D 服务。"""
+    validate_release(incoming)
+    if current:
+        validate_release(current, complete=True)
+    elif set(incoming['images']) != set(SERVICES):
+        raise ValueError('The first deployment must select all D services')
+    return {**incoming, 'schemaVersion': 2,
+            'images': {**(current['images'] if current else {}), **incoming['images']},
+            'serviceCommits': {**(service_commits(current) if current else {}), **service_commits(incoming)}}
 
 
 def validate_tested_release(release, tested):
     """生产发布必须与 Jenkins 从 TEST 读取的实际部署记录完全一致。"""
-    validate_release(tested)
+    validate_release(release, complete=True)
+    validate_release(tested, complete=True)
     if (tested.get('environment') != 'test' or not tested.get('deployedAt')
-            or tested['backendCommit'] != release['backendCommit'] or tested['images'] != release['images']):
+            or tested['backendCommit'] != release['backendCommit'] or tested['images'] != release['images']
+            or service_commits(tested) != service_commits(release)):
         raise ValueError('PROD release must match the currently deployed TEST commit and image digests')
 
 
@@ -133,35 +157,39 @@ class Platform:
         raise RuntimeError('Application health check did not pass within 210 seconds')
 
     def deploy(self, release_path, rollback=False):
-        release = validate_release(json.loads(Path(release_path).read_text(encoding='utf-8')))
+        incoming = validate_release(json.loads(Path(release_path).read_text(encoding='utf-8')))
         current_path = self.runtime / 'current.json'
-        previous = json.loads(current_path.read_text()) if current_path.exists() else None
-        if rollback and release.get('environment') != self.environment:
+        previous = json.loads(current_path.read_text(encoding='utf-8')) if current_path.exists() else None
+        if rollback and incoming.get('environment') != self.environment:
             raise ValueError('Rollback requires a previous release from this environment')
         if self.environment == 'prod' and not rollback:
             tested = json.loads((ROOT / '.runtime' / 'tested-release.json').read_text(encoding='utf-8'))
-            validate_tested_release(release, tested)
+            validate_tested_release(incoming, tested)
+        release = merge_release(incoming, previous)
+        selected = [key for key in SERVICES if key in incoming['images']]
+        containers = [f'platform-{key}-service' for key in selected]
         image_env = self.images_env(release)
         self.compose('app', 'config', '--quiet', extra=image_env)
-        self.compose('app', 'pull', *[f'platform-{key}-service' for key in SERVICES], extra=image_env)
+        self.compose('app', 'pull', *containers, extra=image_env)
         try:
-            self.compose('app', 'up', '-d', '--no-deps', *[f'platform-{key}-service' for key in SERVICES], extra=image_env)
+            self.compose('app', 'up', '-d', '--no-deps', *containers, extra=image_env)
             self.health(release)
         except (subprocess.CalledProcessError, RuntimeError):
             if previous:
-                self.compose('app', 'up', '-d', '--no-deps', *[f'platform-{key}-service' for key in SERVICES], extra=self.images_env(previous))
+                self.compose('app', 'up', '-d', '--no-deps', *containers, extra=self.images_env(previous))
                 self.health(previous)
                 print('Previous application images restored; database migrations are not reverted.', file=sys.stderr)
             raise
         if previous:
-            (self.runtime / 'previous.json').write_text(json.dumps(previous, indent=2) + '\n')
+            (self.runtime / 'previous.json').write_text(json.dumps(previous, indent=2) + '\n', encoding='utf-8')
+        release['updatedServices'] = selected
         release['environment'] = self.environment
         release['deployedAt'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         release['deployCommit'] = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
         current_path.write_text(json.dumps(release, indent=2) + '\n', encoding='utf-8')
         history = self.runtime / 'history'
         history.mkdir(exist_ok=True)
-        (history / (datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '.json')).write_text(current_path.read_text())
+        (history / (datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '.json')).write_text(current_path.read_text(encoding='utf-8'), encoding='utf-8')
         print(f'{self.environment}: deployed and verified {release["backendCommit"]}')
 
     def publish_nacos(self, override=False):

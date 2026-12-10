@@ -39,6 +39,8 @@ services:
       JENKINS_URL: http://113.44.243.40/jenkins/
       PLATFORM_REGISTRY: ${PLATFORM_REGISTRY:-registry.113.44.243.40.sslip.io:15000}
       JAVA_IMAGE: ${JAVA_IMAGE:-docker.m.daocloud.io/library/eclipse-temurin:21-jre}
+      PLATFORM_BACKEND_PIPELINE_REF: ${PLATFORM_BACKEND_PIPELINE_REF:-main}
+      PLATFORM_DEPLOY_CONFIG_REF: ${PLATFORM_DEPLOY_CONFIG_REF:-main}
       REGISTRY_USER: ${REGISTRY_USER:-platform}
       REGISTRY_PASSWORD: ${REGISTRY_PASSWORD:?REGISTRY_PASSWORD required}
     volumes:

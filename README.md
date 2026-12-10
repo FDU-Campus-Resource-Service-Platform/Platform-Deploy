@@ -47,10 +47,10 @@ DEV、TEST、PROD 物理服务器分别拥有独立 Nacos；每台 Nacos 内的 
 
 ## 构建、发布和回退
 
-1. Jenkins `PlatformCloud` 任务选择 Git 分支/提交，运行完整 Maven 测试，构建统一 Dockerfile 的三个 D 镜像并推送到认证镜像仓库。
-2. 任务归档 `release.json`，包含后端完整 Git commit 和三个固定镜像 digest。`DEPLOY_ENVIRONMENT=dev/test` 自动调用所选环境发布；`none` 仅构建；`prod` 跳过重建并发布 TEST 当前版本。
+1. Jenkins `PlatformCloud` 任务选择 Git 分支/提交，勾选 D 身份、资源、支撑服务，运行完整 Maven 测试，只构建勾选服务的镜像。`PUBLISH_IMAGES` 控制推送；DEV/TEST 发布时必须勾选。
+2. 任务归档 schemaVersion=2 的 `release.json`，包含所选镜像 digest 和逐服务源码提交。`DEPLOY_ENVIRONMENT=dev/test` 自动调用所选环境发布，未选服务保留现有版本；首次部署必须选择全部 D 服务。`none` 只构建；`prod` 忽略服务勾选、不重建，发布 TEST 当前完整版本。
 3. Jenkins `Platform-Deploy` 选择目标环境与该归档 URL。DEV 自动执行；PROD 从 TEST 实机读取 current.json，检查后端 commit 和三个 digest 完全一致，并等待人工验收确认。TEST/PROD 基础设施、镜像仓库访问和 SSH 凭据已经准备，首次业务发布由操作者执行。
-4. 发布脚本先拉取所有镜像，再更新应用并检查健康状态。成功保存 `.runtime/<env>/current.json` 和 `previous.json`；失败且有上一版时恢复其应用镜像。
+4. 发布脚本先拉取所选镜像，再只更新选中容器，检查完整应用集合健康。成功保存完整 `.runtime/<env>/current.json`、`previous.json` 和 Jenkins `deployed-release.json`；失败时只回退本次更新服务。common 或 API 契约变化需勾选全部受影响服务。完整参数及操作见 [Jenkins 操作](docs/jenkins.md)。
 
 ```bash
 python3 scripts/deploy.py --env dev deploy --release releases/approved.json
