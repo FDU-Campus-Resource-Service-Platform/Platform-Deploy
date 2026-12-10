@@ -24,14 +24,19 @@ PY
 mkdir -p /etc/docker/certs.d/registry.113.44.243.40.sslip.io:15000
 cp /etc/platformcloud/registry-auth/ca.crt /etc/docker/certs.d/registry.113.44.243.40.sslip.io:15000/ca.crt
 grep -q 'registry.113.44.243.40.sslip.io' /etc/hosts || printf '%s\n' '127.0.0.1 registry.113.44.243.40.sslip.io' >> /etc/hosts
-if [[ ! -f /etc/platformcloud/ci/dev.key ]]; then
-  ssh-keygen -q -t ed25519 -N '' -f /etc/platformcloud/ci/dev.key
-fi
+for environment in dev test prod; do
+  if [[ ! -f /etc/platformcloud/ci/$environment.key ]]; then
+    ssh-keygen -q -t ed25519 -N '' -f /etc/platformcloud/ci/$environment.key
+  fi
+  chmod 600 /etc/platformcloud/ci/$environment.key
+done
 mkdir -p /root/.ssh
 touch /root/.ssh/authorized_keys
 grep -qF "$(cat /etc/platformcloud/ci/dev.key.pub)" /root/.ssh/authorized_keys || cat /etc/platformcloud/ci/dev.key.pub >> /root/.ssh/authorized_keys
 # 取本机可信主机公钥，避免依赖服务器公网回环 SSH。
-awk '{print "113.44.243.40 " $0}' /etc/ssh/ssh_host_ed25519_key.pub > /etc/platformcloud/ci/known_hosts
+dev_host_key="$(awk '{print "113.44.243.40 " $0}' /etc/ssh/ssh_host_ed25519_key.pub)"
+touch /etc/platformcloud/ci/known_hosts
+grep -qF "$dev_host_key" /etc/platformcloud/ci/known_hosts || printf '%s\n' "$dev_host_key" >> /etc/platformcloud/ci/known_hosts
 chmod 600 /etc/platformcloud/ci/dev.key /etc/platformcloud/registry-auth/*.key /etc/platformcloud/registry-auth/htpasswd "$env_file"
 docker compose --env-file "$env_file" -p platformcloud-ci -f "$root/docker-compose-ci.yml" up -d --build
 echo 'Jenkins and authenticated HTTPS registry started; apply DEV gateway route next.'

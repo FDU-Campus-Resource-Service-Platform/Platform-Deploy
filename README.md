@@ -48,8 +48,8 @@ DEV、TEST、PROD 物理服务器分别拥有独立 Nacos；每台 Nacos 内的 
 ## 构建、发布和回退
 
 1. Jenkins `PlatformCloud` 任务选择 Git 分支/提交，运行完整 Maven 测试，构建统一 Dockerfile 的三个 D 镜像并推送到认证镜像仓库。
-2. 任务归档 `release.json`，包含后端完整 Git commit 和三个固定镜像 digest。勾选 `DEPLOY_DEV` 可调用发布任务。
-3. Jenkins `Platform-Deploy` 选择目标环境与该归档 URL。DEV 自动执行；PROD 检查 Git 中 `releases/approved/<backendCommit>.json` 的 TEST 验收及镜像 digest，并在发布阶段确认。TEST/PROD 需要先初始化服务器、安装镜像仓库访问设置、配置对应 SSH 凭据。
+2. 任务归档 `release.json`，包含后端完整 Git commit 和三个固定镜像 digest。`DEPLOY_ENVIRONMENT=dev/test` 自动调用所选环境发布；`none` 仅构建；`prod` 跳过重建并发布 TEST 当前版本。
+3. Jenkins `Platform-Deploy` 选择目标环境与该归档 URL。DEV 自动执行；PROD 从 TEST 实机读取 current.json，检查后端 commit 和三个 digest 完全一致，并等待人工验收确认。TEST/PROD 基础设施、镜像仓库访问和 SSH 凭据已经准备，首次业务发布由操作者执行。
 4. 发布脚本先拉取所有镜像，再更新应用并检查健康状态。成功保存 `.runtime/<env>/current.json` 和 `previous.json`；失败且有上一版时恢复其应用镜像。
 
 ```bash
@@ -75,3 +75,5 @@ docker compose --env-file environments/dev/env.example -f docker-compose-middlew
 ```
 
 应用 Compose 校验还需提供 `IDENTITY_IMAGE`、`RESOURCE_IMAGE`、`SUPPORT_IMAGE`；发布脚本由 release 自动注入。环境状态和验收记录见 `docs/verification.md`。
+
+TEST/PROD 使用同 VPC 内网访问 DEV registry：`/etc/hosts` 将 registry 域名映射到 `192.168.0.127`，HTTPS CA 和镜像 digest 不变。Jenkins 和 registry 只运行在 DEV。三环境验证结果见 [TEST/PROD 准备记录](docs/test-prod-infrastructure.md)。

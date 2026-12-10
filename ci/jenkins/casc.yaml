@@ -36,6 +36,20 @@ credentials:
               privateKeySource:
                 directEntry:
                   privateKey: ${readFile:/run/platform-ci/dev.key}
+          - basicSSHUserPrivateKey:
+              id: platform-test-ssh
+              scope: GLOBAL
+              username: root
+              privateKeySource:
+                directEntry:
+                  privateKey: ${readFile:/run/platform-ci/test.key}
+          - basicSSHUserPrivateKey:
+              id: platform-prod-ssh
+              scope: GLOBAL
+              username: root
+              privateKeySource:
+                directEntry:
+                  privateKey: ${readFile:/run/platform-ci/prod.key}
           - usernamePassword:
               id: jenkins-artifact-reader
               scope: GLOBAL

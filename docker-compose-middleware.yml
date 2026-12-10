@@ -1,6 +1,6 @@
 services:
   mysql:
-    image: docker.m.daocloud.io/library/mysql:8.0.44
+    image: docker.m.daocloud.io/library/mysql@sha256:9c3380eac945af0736031b200027f581925927c81e010056214a4bd6b6693714
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD required}
@@ -27,7 +27,7 @@ services:
     - data
     - app
   redis:
-    image: docker.m.daocloud.io/library/redis:7-alpine
+    image: docker.m.daocloud.io/library/redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
@@ -52,7 +52,7 @@ services:
     - data
     - app
   mongodb:
-    image: docker.m.daocloud.io/library/mongo:7.0
+    image: docker.m.daocloud.io/library/mongo@sha256:9cd8fe3671ece58fce719a18daf16aab516a971f5f5ba59bed330ae10778c20f
     restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-root}
@@ -81,7 +81,7 @@ services:
     - data
     - app
   nacos:
-    image: docker.m.daocloud.io/nacos/nacos-server:v2.3.2
+    image: docker.m.daocloud.io/nacos/nacos-server@sha256:d70b20546fe59aeb86add0754db1dbc3a3067363e18599329c5163d0d8cd9cd8
     restart: unless-stopped
     depends_on:
       mysql:
@@ -121,7 +121,7 @@ services:
     - data
     - app
   etcd:
-    image: docker.m.daocloud.io/bitnamilegacy/etcd:3.5.21
+    image: docker.m.daocloud.io/bitnamilegacy/etcd@sha256:1b9977cf4cce7546873e0ee50e684c38a38a4e7a27d22086fbd2b8a1b44a69d0
     restart: unless-stopped
     environment:
       ALLOW_NONE_AUTHENTICATION: 'no'
@@ -180,7 +180,7 @@ services:
     networks:
     - app
   apisix-dashboard:
-    image: docker.m.daocloud.io/apache/apisix-dashboard:3.0.1-alpine
+    image: docker.m.daocloud.io/apache/apisix-dashboard@sha256:b5fafc11b76f998269375192ac33efc992d72aa69bfd7f3eb2ca377906cdbb6d
     restart: unless-stopped
     depends_on:
       etcd:

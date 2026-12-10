@@ -6,10 +6,10 @@ def organization = 'https://github.com/FDU-Campus-Resource-Service-Platform'
             stringParam('GIT_REF', 'main', '构建分支或提交')
             if (repo == 'PlatformCloud') {
                 booleanParam('PUBLISH_IMAGES', true, '测试通过后推送三个 D 服务镜像')
-                booleanParam('DEPLOY_DEV', false, '镜像发布后触发 DEV 部署')
+                choiceParam('DEPLOY_ENVIRONMENT', ['none', 'dev', 'test', 'prod'], 'none 仅构建；dev/test 构建后部署；prod 发布 TEST 当前版本')
             } else {
                 choiceParam('ENVIRONMENT', ['dev', 'test', 'prod'], '目标环境')
-                stringParam('RELEASE_URL', '', '后端构建产出的 release.json 地址')
+                stringParam('RELEASE_URL', '', '后端构建产出的 release.json 地址；PROD 留空使用 TEST 当前版本')
             }
         }
         definition {

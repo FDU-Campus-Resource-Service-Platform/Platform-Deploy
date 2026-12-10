@@ -1,6 +1,6 @@
 # 底座验收记录
 
-日期：2026-12-10；实际部署仅 DEV（113.44.243.40）。
+日期：2026-12-10；以下为最初 DEV 验收记录。后续 TEST/PROD 基础设施准备见 [三环境准备记录](test-prod-infrastructure.md)，其结论更新此处原有的“TEST/PROD 未初始化”状态。
 
 ## 已完成
 
@@ -45,3 +45,7 @@
 - registry 的 DEV/Jenkins 内部认证、HTTPS 推送和拉取均已实际通过；工作站到公网 `15000` 的 TLS 握手超时，外部访问尚未通过。TEST/PROD 使用前需验证到 registry 的网络并核对云安全组，此问题不影响已验证的 DEV 发布链路。
 - Git 记录的 TEST 验收结论仍需团队实际完成测试。回退恢复应用镜像，不自动回退 Flyway 数据库变更。
 - 本次没有安装可观测性采集端，也没有把 OTel 探针塞进应用镜像；基础 JVM/容器健康检查可用。
+
+## 后续三环境准备更新
+
+TEST/PROD 中间件及 1Panel 已安装，独立 Nacos YAML、网关路由、registry 内网访问及 Jenkins SSH 凭据已验证。两个环境尚未启动业务服务，DEV 应用未更新。流水线改为 DEPLOY_ENVIRONMENT 选择环境，PROD 使用 TEST 当前镜像并人工确认；修改后的流水线已通过 Jenkins 语法校验。完整记录和入口见 [TEST/PROD 基础设施准备](test-prod-infrastructure.md)。
