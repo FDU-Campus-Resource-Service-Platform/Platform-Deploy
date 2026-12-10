@@ -14,12 +14,13 @@ services:
       - /srv/platformcloud/ci/registry:/var/lib/registry
       - /etc/platformcloud/registry-auth:/auth:ro
   jenkins:
-    image: platformcloud/jenkins:2.541.3
+    image: platformcloud/jenkins:2.580.3
     build:
       context: ./ci/jenkins
     restart: unless-stopped
     user: root
     ports: ["18080:8080"]
+    extra_hosts: ["registry.113.44.243.40.sslip.io:host-gateway", "dev.platform.internal:host-gateway"]
     mem_limit: 1536m
     entrypoint: ["sh", "-c", "update-ca-certificates >/dev/null && exec /usr/bin/tini -- /usr/local/bin/jenkins.sh"]
     environment:
@@ -27,7 +28,7 @@ services:
       CASC_JENKINS_CONFIG: /var/jenkins_home/casc.yaml
       JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?JENKINS_ADMIN_PASSWORD required}
       JENKINS_URL: http://113.44.243.40:18080/
-      PLATFORM_REGISTRY: ${PLATFORM_REGISTRY:-113.44.243.40:15000}
+      PLATFORM_REGISTRY: ${PLATFORM_REGISTRY:-registry.113.44.243.40.sslip.io:15000}
       JAVA_IMAGE: ${JAVA_IMAGE:-docker.m.daocloud.io/library/eclipse-temurin:21-jre}
       REGISTRY_USER: ${REGISTRY_USER:-platform}
       REGISTRY_PASSWORD: ${REGISTRY_PASSWORD:?REGISTRY_PASSWORD required}

@@ -17,7 +17,7 @@
 
 团队开发 M1/M2/M3，通常只需要拉后端和前端仓库。后端 `.env` 提供 DEV Nacos 的引导地址与凭证，应用数据库配置从 Nacos 获取。个人服务需要接收带 `X-Developer` 的流量时设置本机 `dev.properties`，并先确认服务器可以连接该电脑公布的端口。普通前端使用 DEV 上公共 D 实例。
 
-DEV 网关：`http://113.44.243.40/`；Nacos：`http://113.44.243.40:8848/nacos`；Dashboard：`http://113.44.243.40:9000`；1Panel：`http://113.44.243.40:31630/6a64edb37a`。MySQL 公网端口 `13306` 映射容器 `3306`，Redis `6379`，MongoDB `27017`。账号由管理员分发，不在 Git 中。Jenkins 使用 `http://113.44.243.40:18080`，镜像仓库 `113.44.243.40:15000`；新端口需云安全组放行。
+DEV 网关：`http://113.44.243.40/`；Nacos：`http://113.44.243.40:8848/nacos`；Dashboard：`http://113.44.243.40:9000`；1Panel：`http://113.44.243.40:31630/6a64edb37a`。MySQL 公网端口 `13306` 映射容器 `3306`，Redis `6379`，MongoDB `27017`。账号由管理员分发，不在 Git 中。Jenkins 使用 `http://113.44.243.40:18080`，镜像仓库 `registry.113.44.243.40.sslip.io:15000`；新端口需云安全组放行。
 
 ## 初始化一个环境
 
@@ -54,7 +54,7 @@ python3 scripts/deploy.py --env dev rollback
 
 提交 Compose、Dockerfile、Jenkinsfile、模板和脚本；不提交 `.env`、密钥、运行日志、容器数据和生成镜像。后端运行所需数据库密码和内部 Token 存在各环境 Nacos；Nacos 自身和中间件启动凭证在服务器环境文件中。发布模板时通过脚本写入 Nacos 并回读核对，脚本不输出真实配置。
 
-镜像仓库采用带认证 HTTPS，团队 CA 公钥为 `ci/registry-ca.crt`。每台目标机把该文件安装到 `/etc/docker/certs.d/113.44.243.40:15000/ca.crt`，再执行 `docker login 113.44.243.40:15000`。Jenkins 镜像构建使用宿主 Docker daemon，访问 registry 的客户端同时信任该证书。证书私钥只保存在 DEV 服务器 `/etc/platformcloud/registry-auth/`；Docker API 不开放 TCP。
+镜像仓库采用带认证 HTTPS，团队 CA 公钥为 `ci/registry-ca.crt`。每台目标机把该文件安装到 `/etc/docker/certs.d/registry.113.44.243.40.sslip.io:15000/ca.crt`，再执行 `docker login registry.113.44.243.40.sslip.io:15000`。Jenkins 镜像构建使用宿主 Docker daemon，访问 registry 的客户端同时信任该证书。证书私钥只保存在 DEV 服务器 `/etc/platformcloud/registry-auth/`；Docker API 不开放 TCP。
 
 ## 验证
 

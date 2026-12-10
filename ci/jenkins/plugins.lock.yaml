@@ -1,0 +1,297 @@
+plugins:
+- artifactId: antisamy-markup-formatter
+  source:
+    version: 173.v680e3a_b_69ff3
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/antisamy-markup-formatter/173.v680e3a_b_69ff3/antisamy-markup-formatter.hpi
+- artifactId: apache-httpcomponents-client-4-api
+  source:
+    version: 4.5.14-269.vfa_2321039a_83
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/apache-httpcomponents-client-4-api/4.5.14-269.vfa_2321039a_83/apache-httpcomponents-client-4-api.hpi
+- artifactId: asm-api
+  source:
+    version: 9.11.1-226.vff833a_e4c58e
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/asm-api/9.11.1-226.vff833a_e4c58e/asm-api.hpi
+- artifactId: bootstrap5-api
+  source:
+    version: 5.3.9-1156.va_4c7fef67c56
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/bootstrap5-api/5.3.9-1156.va_4c7fef67c56/bootstrap5-api.hpi
+- artifactId: bouncycastle-api
+  source:
+    version: 2.30.1.87-312.v7904f076cdfd
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/bouncycastle-api/2.30.1.87-312.v7904f076cdfd/bouncycastle-api.hpi
+- artifactId: branch-api
+  source:
+    version: 2.1303.v9f3b_95dc329d
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/branch-api/2.1303.v9f3b_95dc329d/branch-api.hpi
+- artifactId: caffeine-api
+  source:
+    version: 3.3.1-214.v18eb_56b_34920
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/caffeine-api/3.3.1-214.v18eb_56b_34920/caffeine-api.hpi
+- artifactId: checks-api
+  source:
+    version: 441.v54e82638ca_71
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/checks-api/441.v54e82638ca_71/checks-api.hpi
+- artifactId: cloudbees-folder
+  source:
+    version: 6.1107.v31f8955765c8
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/cloudbees-folder/6.1107.v31f8955765c8/cloudbees-folder.hpi
+- artifactId: commons-lang3-api
+  source:
+    version: 3.21.0-122.v6a_ea_4fd34049
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/commons-lang3-api/3.21.0-122.v6a_ea_4fd34049/commons-lang3-api.hpi
+- artifactId: commons-text-api
+  source:
+    version: 1.15.0-218.va_61573470393
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/commons-text-api/1.15.0-218.va_61573470393/commons-text-api.hpi
+- artifactId: configuration-as-code
+  source:
+    version: 2158.v19094c26f825
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/configuration-as-code/2158.v19094c26f825/configuration-as-code.hpi
+- artifactId: credentials
+  source:
+    version: 1522.v3c31b_8ea_06fe
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/credentials/1522.v3c31b_8ea_06fe/credentials.hpi
+- artifactId: credentials-binding
+  source:
+    version: 728.v902a_273b_8947
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/credentials-binding/728.v902a_273b_8947/credentials-binding.hpi
+- artifactId: display-url-api
+  source:
+    version: 2.226.vff1391f4a_9c4
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/display-url-api/2.226.vff1391f4a_9c4/display-url-api.hpi
+- artifactId: durable-task
+  source:
+    version: 691.v5cfa_3c3da_a_03
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/durable-task/691.v5cfa_3c3da_a_03/durable-task.hpi
+- artifactId: echarts-api
+  source:
+    version: 6.1.0-1321.v86c4c5114494
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/echarts-api/6.1.0-1321.v86c4c5114494/echarts-api.hpi
+- artifactId: font-awesome-api
+  source:
+    version: 7.3.1-1013.v0835a_879ec6d
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/font-awesome-api/7.3.1-1013.v0835a_879ec6d/font-awesome-api.hpi
+- artifactId: git
+  source:
+    version: 5.11.1
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/git/5.11.1/git.hpi
+- artifactId: git-client
+  source:
+    version: 6.7.2
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/git-client/6.7.2/git-client.hpi
+- artifactId: gson-api
+  source:
+    version: 2.15.0-212.v085f60a_8093b_
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/gson-api/2.15.0-212.v085f60a_8093b_/gson-api.hpi
+- artifactId: instance-identity
+  source:
+    version: 203.v15e81a_1b_7a_38
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/instance-identity/203.v15e81a_1b_7a_38/instance-identity.hpi
+- artifactId: ionicons-api
+  source:
+    version: 94.vcc3065403257
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/ionicons-api/94.vcc3065403257/ionicons-api.hpi
+- artifactId: jackson-annotations2-api
+  source:
+    version: 2.23-28.v3db_d0f5f2387
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/jackson-annotations2-api/2.23-28.v3db_d0f5f2387/jackson-annotations2-api.hpi
+- artifactId: jackson2-api
+  source:
+    version: 2.22.4-449.v4ee9f4ec4123
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/jackson2-api/2.22.4-449.v4ee9f4ec4123/jackson2-api.hpi
+- artifactId: jackson3-api
+  source:
+    version: 3.3.0-106.v7fce5d2b_e547
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/jackson3-api/3.3.0-106.v7fce5d2b_e547/jackson3-api.hpi
+- artifactId: jakarta-activation-api
+  source:
+    version: 2.1.4-1
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/jakarta-activation-api/2.1.4-1/jakarta-activation-api.hpi
+- artifactId: jakarta-mail-api
+  source:
+    version: 2.1.5-1
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/jakarta-mail-api/2.1.5-1/jakarta-mail-api.hpi
+- artifactId: jakarta-xml-bind-api
+  source:
+    version: 4.0.9-19.v2b_a_5b_44d9a_1c
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/jakarta-xml-bind-api/4.0.9-19.v2b_a_5b_44d9a_1c/jakarta-xml-bind-api.hpi
+- artifactId: javax-activation-api
+  source:
+    version: 1.2.0-8
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/javax-activation-api/1.2.0-8/javax-activation-api.hpi
+- artifactId: jaxb
+  source:
+    version: 2.3.9-143.v5979df3304e6
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/jaxb/2.3.9-143.v5979df3304e6/jaxb.hpi
+- artifactId: job-dsl
+  source:
+    version: 3759.v91c1108cc4dd
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/job-dsl/3759.v91c1108cc4dd/job-dsl.hpi
+- artifactId: joda-time-api
+  source:
+    version: 2.15.1-211.ve499f52b_da_33
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/joda-time-api/2.15.1-211.ve499f52b_da_33/joda-time-api.hpi
+- artifactId: jquery3-api
+  source:
+    version: 3.8.0-763.vde263c2767db_
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/jquery3-api/3.8.0-763.vde263c2767db_/jquery3-api.hpi
+- artifactId: json-api
+  source:
+    version: 20260814-226.v20f9685d642c
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/json-api/20260814-226.v20f9685d642c/json-api.hpi
+- artifactId: junit
+  source:
+    version: 1458.1460.vd53b_087eeb_2c
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/junit/1458.1460.vd53b_087eeb_2c/junit.hpi
+- artifactId: mailer
+  source:
+    version: 534.v1b_36f5864073
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/mailer/534.v1b_36f5864073/mailer.hpi
+- artifactId: mina-sshd-api-common
+  source:
+    version: 2.20.1-199.v8ce76b_c93542
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/mina-sshd-api-common/2.20.1-199.v8ce76b_c93542/mina-sshd-api-common.hpi
+- artifactId: mina-sshd-api-core
+  source:
+    version: 2.20.1-199.v8ce76b_c93542
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/mina-sshd-api-core/2.20.1-199.v8ce76b_c93542/mina-sshd-api-core.hpi
+- artifactId: nimbus-jose-jwt-api
+  source:
+    version: 10.11-15.v24b_c5b_fddeb_d
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/nimbus-jose-jwt-api/10.11-15.v24b_c5b_fddeb_d/nimbus-jose-jwt-api.hpi
+- artifactId: pipeline-build-step
+  source:
+    version: 609.v509153b_3e9ed
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-build-step/609.v509153b_3e9ed/pipeline-build-step.hpi
+- artifactId: pipeline-graph-analysis
+  source:
+    version: 254.v0f63a_a_447dca_
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-graph-analysis/254.v0f63a_a_447dca_/pipeline-graph-analysis.hpi
+- artifactId: pipeline-groovy-lib
+  source:
+    version: 822.vc95f70dea_db_7
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-groovy-lib/822.vc95f70dea_db_7/pipeline-groovy-lib.hpi
+- artifactId: pipeline-input-step
+  source:
+    version: 569.v0f8e151653c2
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-input-step/569.v0f8e151653c2/pipeline-input-step.hpi
+- artifactId: pipeline-milestone-step
+  source:
+    version: 152.v6e22b_8cfc66c
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-milestone-step/152.v6e22b_8cfc66c/pipeline-milestone-step.hpi
+- artifactId: pipeline-model-api
+  source:
+    version: 2.2293.v6e7193cec599
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-model-api/2.2293.v6e7193cec599/pipeline-model-api.hpi
+- artifactId: pipeline-model-definition
+  source:
+    version: 2.2293.v6e7193cec599
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-model-definition/2.2293.v6e7193cec599/pipeline-model-definition.hpi
+- artifactId: pipeline-model-extensions
+  source:
+    version: 2.2293.v6e7193cec599
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-model-extensions/2.2293.v6e7193cec599/pipeline-model-extensions.hpi
+- artifactId: pipeline-rest-api
+  source:
+    version: '2.41'
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-rest-api/2.41/pipeline-rest-api.hpi
+- artifactId: pipeline-stage-step
+  source:
+    version: 345.va_96187909426
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-stage-step/345.va_96187909426/pipeline-stage-step.hpi
+- artifactId: pipeline-stage-tags-metadata
+  source:
+    version: 2.2293.v6e7193cec599
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-stage-tags-metadata/2.2293.v6e7193cec599/pipeline-stage-tags-metadata.hpi
+- artifactId: pipeline-stage-view
+  source:
+    version: '2.41'
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/pipeline-stage-view/2.41/pipeline-stage-view.hpi
+- artifactId: plain-credentials
+  source:
+    version: 199.v9f8e1f741799
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/plain-credentials/199.v9f8e1f741799/plain-credentials.hpi
+- artifactId: plugin-util-api
+  source:
+    version: 7.1403.vd380b_c42e90c
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/plugin-util-api/7.1403.vd380b_c42e90c/plugin-util-api.hpi
+- artifactId: prism-api
+  source:
+    version: 1.30.0-830.v51e96b_cd8df4
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/prism-api/1.30.0-830.v51e96b_cd8df4/prism-api.hpi
+- artifactId: scm-api
+  source:
+    version: 732.v830c71a_cfed3
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/scm-api/732.v830c71a_cfed3/scm-api.hpi
+- artifactId: script-security
+  source:
+    version: 1436.1438.v3dc5ef7d16f2
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/script-security/1436.1438.v3dc5ef7d16f2/script-security.hpi
+- artifactId: snakeyaml-api
+  source:
+    version: 2.7-152.vc672728cf536
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/snakeyaml-api/2.7-152.vc672728cf536/snakeyaml-api.hpi
+- artifactId: snakeyaml-engine-api
+  source:
+    version: 3.2-18.v885ed7ff698f
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/snakeyaml-engine-api/3.2-18.v885ed7ff698f/snakeyaml-engine-api.hpi
+- artifactId: ssh-credentials
+  source:
+    version: 372.va_250881b_08cd
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/ssh-credentials/372.va_250881b_08cd/ssh-credentials.hpi
+- artifactId: structs
+  source:
+    version: 362.va_b_695ef4fdf9
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/structs/362.va_b_695ef4fdf9/structs.hpi
+- artifactId: timestamper
+  source:
+    version: '1.32'
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/timestamper/1.32/timestamper.hpi
+- artifactId: variant
+  source:
+    version: 70.va_d9f17f859e0
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/variant/70.va_d9f17f859e0/variant.hpi
+- artifactId: woodstox-core-api
+  source:
+    version: 7.3.0-16.v017f30ed004c
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/woodstox-core-api/7.3.0-16.v017f30ed004c/woodstox-core-api.hpi
+- artifactId: workflow-aggregator
+  source:
+    version: 608.v67378e9d3db_1
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-aggregator/608.v67378e9d3db_1/workflow-aggregator.hpi
+- artifactId: workflow-api
+  source:
+    version: 1429.v7a_1b_efb_a_f7c5
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-api/1429.v7a_1b_efb_a_f7c5/workflow-api.hpi
+- artifactId: workflow-basic-steps
+  source:
+    version: 1129.v60e3c7e6654d
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-basic-steps/1129.v60e3c7e6654d/workflow-basic-steps.hpi
+- artifactId: workflow-cps
+  source:
+    version: 4403.4405.va_b_cdb_b_d0b_89f
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-cps/4403.4405.va_b_cdb_b_d0b_89f/workflow-cps.hpi
+- artifactId: workflow-durable-task-step
+  source:
+    version: 1479.v56e587f413a_7
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-durable-task-step/1479.v56e587f413a_7/workflow-durable-task-step.hpi
+- artifactId: workflow-job
+  source:
+    version: 1624.ve973eb_34e031
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-job/1624.ve973eb_34e031/workflow-job.hpi
+- artifactId: workflow-multibranch
+  source:
+    version: 842.v3a_b_59b_57b_e6e
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-multibranch/842.v3a_b_59b_57b_e6e/workflow-multibranch.hpi
+- artifactId: workflow-scm-step
+  source:
+    version: 487.v41313a_96b_65d
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-scm-step/487.v41313a_96b_65d/workflow-scm-step.hpi
+- artifactId: workflow-step-api
+  source:
+    version: 730.vdc9cb_b_1ea_43a_
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-step-api/730.vdc9cb_b_1ea_43a_/workflow-step-api.hpi
+- artifactId: workflow-support
+  source:
+    version: 1035.v6a_23b_e298a_5d
+    url: https://mirrors.tuna.tsinghua.edu.cn/jenkins/plugins/workflow-support/1035.v6a_23b_e298a_5d/workflow-support.hpi
