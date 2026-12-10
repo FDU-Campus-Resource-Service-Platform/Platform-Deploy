@@ -180,8 +180,12 @@ def main():
         elif args.command == 'nacos-publish': platform.publish_nacos()
         elif args.command == 'gateway-apply':
             subprocess.run([sys.executable,str(ROOT/'scripts/configure-apisix.py')],env={**platform.env,'APISIX_ADMIN_BASE':'http://127.0.0.1:19180/apisix/admin/routes', 'DEVELOPER_ISOLATION_ENABLED':str(args.env=='dev').lower()},check=True)
-        elif args.command == 'deploy': platform.deploy(args.release)
-        elif args.command == 'rollback': platform.deploy(platform.runtime/'previous.json')
+        elif args.command in ('deploy', 'rollback'):
+            # 发布在 Linux 目标机执行，跨 Jenkins 和手工命令共用同一环境锁。
+            import fcntl
+            with (platform.runtime/'deployment.lock').open('w') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                platform.deploy(args.release if args.command == 'deploy' else platform.runtime/'previous.json')
         else: print((platform.runtime/'current.json').read_text(encoding='utf-8'))
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f'Platform deployment failed: {error}\n')

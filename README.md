@@ -15,6 +15,8 @@
 
 ## 团队日常使用
 
+底座后端暂在 `feat/platform-foundation` 分支，[PR #2](https://github.com/FDU-Campus-Resource-Service-Platform/PlatformCloud/pull/2) 合并后再从 main 开始。当前 DEV 的已验证发布清单为 `releases/dev-foundation.json`。
+
 团队开发 M1/M2/M3，通常只需要拉后端和前端仓库。后端 `.env` 提供 DEV Nacos 的引导地址与凭证，应用数据库配置从 Nacos 获取。个人服务需要接收带 `X-Developer` 的流量时设置本机 `dev.properties`，并先确认服务器可以连接该电脑公布的端口。普通前端使用 DEV 上公共 D 实例。
 
 DEV 网关：`http://113.44.243.40/`；Nacos：`http://113.44.243.40:8848/nacos`；Dashboard：`http://113.44.243.40:9000`；1Panel：`http://113.44.243.40:31630/6a64edb37a`。MySQL 公网端口 `13306` 映射容器 `3306`，Redis `6379`，MongoDB `27017`。账号由管理员分发，不在 Git 中。Jenkins 使用 `http://113.44.243.40/jenkins/`，镜像仓库 `registry.113.44.243.40.sslip.io:15000`；镜像仓库新端口需云安全组放行，Jenkins 浏览器入口复用现有 80 端口。
@@ -39,7 +41,7 @@ python3 scripts/deploy.py --env dev gateway-apply
 
 1. Jenkins `PlatformCloud` 任务选择 Git 分支/提交，运行完整 Maven 测试，构建统一 Dockerfile 的三个 D 镜像并推送到认证镜像仓库。
 2. 任务归档 `release.json`，包含后端完整 Git commit 和三个固定镜像 digest。勾选 `DEPLOY_DEV` 可调用发布任务。
-3. Jenkins `Platform-Deploy` 选择目标环境与该归档 URL。DEV 自动执行；PROD 在发布阶段确认。TEST/PROD 需要先初始化服务器、安装镜像仓库访问设置、配置对应 SSH 凭据。
+3. Jenkins `Platform-Deploy` 选择目标环境与该归档 URL。DEV 自动执行；PROD 检查 Git 中 `releases/approved/<backendCommit>.json` 的 TEST 验收及镜像 digest，并在发布阶段确认。TEST/PROD 需要先初始化服务器、安装镜像仓库访问设置、配置对应 SSH 凭据。
 4. 发布脚本先拉取所有镜像，再更新应用并检查健康状态。成功保存 `.runtime/<env>/current.json` 和 `previous.json`；失败且有上一版时恢复其应用镜像。
 
 ```bash
