@@ -15,7 +15,7 @@
 
 ## 团队日常使用
 
-底座 [PR #2](https://github.com/FDU-Campus-Resource-Service-Platform/PlatformCloud/pull/2) 已合并到后端 main。当前配置修正在后端 `fix/nacos-runtime-config` 分支，合并后团队从 main 更新。DEV 已验证镜像清单保存在 `releases/`。
+底座 [PR #2](https://github.com/FDU-Campus-Resource-Service-Platform/PlatformCloud/pull/2) 已合并到后端 main。当前配置修正在后端 `fix/nacos-runtime-config` 分支，对应 [PR #3](https://github.com/FDU-Campus-Resource-Service-Platform/PlatformCloud/pull/3)，合并后团队从 main 更新。DEV 已部署并验证该修正，镜像清单为 `releases/dev-nacos-config.json`。
 
 团队开发 M1/M2/M3，通常只需要拉后端和前端仓库。后端 `.env` 只保留 Nacos 地址、用户名、密码、命名空间和 Spring profile；应用数据库地址、账号密码、服务 URL、端口全部从 Nacos 获取。个人服务需要接收带 `X-Developer` 的流量时设置本机 `dev.properties`，并先确认服务器可以连接该电脑公布的端口。普通前端使用 DEV 上公共 D 实例。
 
