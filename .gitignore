@@ -1,6 +1,7 @@
 .env
 **/.env
 **/.env.*
+**/business.env
 !**/env.example
 !ci/registry-ca.crt
 .local/

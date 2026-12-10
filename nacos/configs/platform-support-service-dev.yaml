@@ -1,0 +1,19 @@
+# Data ID: platform-support-service-dev.yaml；Group: DEFAULT_GROUP。
+# 仅在初始化/显式发布时渲染；Nacos 中保存完整字面值，应用不再从 .env 解析业务字段。
+server:
+  port: 18086
+
+spring:
+  cloud:
+    nacos:
+      discovery:
+        register-enabled: false
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${JDBC_URL}
+    username: root
+    password: ${PLATFORM_DB_PASSWORD}
+identity:
+  service-url: ${GATEWAY_URL}
+support:
+  internal-token: ${SUPPORT_INTERNAL_TOKEN}

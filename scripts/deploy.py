@@ -12,6 +12,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +46,41 @@ def request(url, fields=None, method=None, headers=None):
     data = urllib.parse.urlencode(fields).encode() if fields is not None else None
     with urllib.request.urlopen(urllib.request.Request(url, data=data, method=method, headers=headers or {}), timeout=20) as response:
         return response.read().decode('utf-8')
+
+
+def render_nacos(template, values):
+    """发布时将地址与凭证渲染为字面值；Java 客户端只读取完整的 Nacos YAML。"""
+    profile = template.stem.rsplit('-', 1)[1]
+    service = template.name.removeprefix('platform-').split('-service-', 1)[0]
+    if profile not in ('dev', 'prod') or service not in SERVICES:
+        raise ValueError(f'Unknown Nacos application template: {template.name}')
+    if profile == 'dev':
+        address = values['NACOS_SERVER_ADDR']
+        host = urllib.parse.urlparse(address if '://' in address else 'http://' + address).hostname
+        host = values.get('SSH_HOST', host)
+        db_address = f'{host}:13306'
+        gateway = f'http://{host}'
+    else:
+        db_address = 'mysql:3306'
+        gateway = 'http://apisix:9080'
+    replacements = {
+        **values,
+        'PLATFORM_DB_PASSWORD': values['MYSQL_ROOT_PASSWORD'],
+        'JDBC_URL': f'jdbc:mysql://{db_address}/platform_{service}?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai',
+        'GATEWAY_URL': gateway,
+    }
+
+    def replace(match):
+        key, default = match.group(1), match.group(2)
+        value = replacements.get(key, default)
+        if not value or value.startswith('change-me'):
+            raise ValueError(f'Missing seed configuration value: {key}')
+        return json.dumps(value, ensure_ascii=False)
+
+    content = re.sub(r'\$\{([A-Z][A-Z0-9_]*)(?::([^}]*))?}', replace, template.read_text(encoding='utf-8'))
+    if '${' in content:
+        raise ValueError(f'Unresolved runtime variable in {template.name}')
+    return content
 
 
 class Platform:
@@ -123,23 +159,26 @@ class Platform:
         (history / (datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '.json')).write_text(current_path.read_text())
         print(f'{self.environment}: deployed and verified {release["backendCommit"]}')
 
-    def publish_nacos(self):
+    def publish_nacos(self, override=False):
+        seed_file = self.env_file.with_name('business.env')
+        seed_values = {**self.values, **(load_env(seed_file) if seed_file.exists() else {})}
         base = self.values.get('NACOS_SERVER_ADDR', '127.0.0.1:8848')
         base = (base if '://' in base else 'http://' + base).rstrip('/')
         if not base.endswith('/nacos'):
             base += '/nacos'
         token = json.loads(request(base + '/v1/auth/login', {'username': self.values['NACOS_USERNAME'], 'password': self.values['NACOS_PASSWORD']}))['accessToken']
         for template in sorted((ROOT / 'nacos/configs').glob('*.yaml')):
-            def replace(match):
-                key, default = match.group(1), match.group(2)
-                if key in ('MYSQL_SERVER_ADDR', 'IDENTITY_SERVICE_URL', 'IDENTITY_SERVER_PORT', 'RESOURCE_SERVER_PORT', 'SUPPORT_SERVER_PORT'):
-                    return match.group(0)
-                value = self.values.get(key, default)
-                if not value or value.startswith('change-me'):
-                    raise ValueError(f'Missing configuration value: {key}')
-                # Quote the replacement as YAML JSON scalar, including tokens with punctuation.
-                return json.dumps(value, ensure_ascii=False)
-            content = re.sub(r'\$\{([A-Z][A-Z0-9_]*)(?::([^}]*))?}', replace, template.read_text(encoding='utf-8'))
+            query_fields = {'dataId': template.name, 'group': 'DEFAULT_GROUP', 'tenant': self.values.get('NACOS_NAMESPACE', ''), 'accessToken': token}
+            query = urllib.parse.urlencode(query_fields)
+            if not override:
+                try:
+                    request(base + '/v1/cs/configs?' + query)
+                    print(f'Kept existing Nacos configuration: {template.name}')
+                    continue
+                except urllib.error.HTTPError as error:
+                    if error.code != 404:
+                        raise
+            content = render_nacos(template, seed_values)
             fields = {'dataId': template.name, 'group': 'DEFAULT_GROUP', 'tenant': self.values.get('NACOS_NAMESPACE', ''), 'type': 'yaml', 'content': content, 'accessToken': token}
             if request(base + '/v1/cs/configs', fields).strip() != 'true':
                 raise RuntimeError(f'Nacos rejected {template.name}')
@@ -164,7 +203,8 @@ def main():
     middleware = commands.add_parser('middleware-up', help='Initialize or update middleware, preserving data')
     middleware.add_argument('--build', action='store_true')
     commands.add_parser('database-init', help='Create the three service schemas')
-    commands.add_parser('nacos-publish', help='Publish and read back environment Nacos configuration')
+    nacos = commands.add_parser('nacos-publish', help='Seed missing Nacos YAML; keep existing console edits')
+    nacos.add_argument('--override', action='store_true', help='Explicitly replace existing Nacos configuration from seed templates')
     commands.add_parser('gateway-apply', help='Publish APISIX routes')
     deployment = commands.add_parser('deploy', help='Deploy an immutable backend release')
     deployment.add_argument('--release', required=True)
@@ -177,7 +217,7 @@ def main():
             platform.compose('middleware', 'config', '--quiet')
             platform.compose('middleware', 'up', '-d', *(['--build'] if args.build else []))
         elif args.command == 'database-init': platform.bootstrap_databases()
-        elif args.command == 'nacos-publish': platform.publish_nacos()
+        elif args.command == 'nacos-publish': platform.publish_nacos(args.override)
         elif args.command == 'gateway-apply':
             subprocess.run([sys.executable,str(ROOT/'scripts/configure-apisix.py')],env={**platform.env,'APISIX_ADMIN_BASE':'http://127.0.0.1:19180/apisix/admin/routes', 'DEVELOPER_ISOLATION_ENABLED':str(args.env=='dev').lower()},check=True)
         elif args.command in ('deploy', 'rollback'):

@@ -16,6 +16,33 @@ def release(digest='a'):
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_local_and_container_nacos_yaml_have_literal_addresses(self):
+        values = {'NACOS_SERVER_ADDR': '127.0.0.1:8848', 'SSH_HOST': '113.44.243.40',
+                  'MYSQL_ROOT_PASSWORD': 'test-db-secret', 'IDENTITY_BOOTSTRAP_PASSWORD': 'test-admin-secret',
+                  'IDENTITY_BOOTSTRAP_TOKEN': 'test-bootstrap', 'IDENTITY_INTERNAL_TOKEN': 'test-identity-token',
+                  'RESOURCE_BOOTSTRAP_TOKEN': 'test-resource-token', 'SUPPORT_INTERNAL_TOKEN': 'test-support-token'}
+        for profile, db, gateway in [('dev', '113.44.243.40:13306', 'http://113.44.243.40'),
+                                     ('prod', 'mysql:3306', 'http://apisix:9080')]:
+            for service in module.SERVICES:
+                template = module.ROOT/'nacos/configs'/f'platform-{service}-service-{profile}.yaml'
+                content = module.render_nacos(template, values)
+                self.assertNotIn('${', content)
+                self.assertIn(f'jdbc:mysql://{db}/platform_{service}', content)
+                self.assertIn('"test-db-secret"', content)
+                if service != 'identity':
+                    self.assertIn(f'"{gateway}"', content)
+
+    def test_nacos_seed_preserves_existing_console_configuration(self):
+        platform = object.__new__(module.Platform)
+        platform.env_file = Path('/nonexistent/.env')
+        platform.values = {'NACOS_SERVER_ADDR': '127.0.0.1:8848', 'NACOS_USERNAME': 'nacos', 'NACOS_PASSWORD': 'test'}
+        with unittest.mock.patch.object(module, 'request', side_effect=lambda url, fields=None, **kw:
+                '{"accessToken":"test-token"}' if url.endswith('/login') else 'existing-console-config') as request:
+            platform.publish_nacos()
+        self.assertEqual(request.call_count, 7)
+        self.assertTrue(all(call.args[0].endswith('/login') or '/configs?' in call.args[0]
+                            for call in request.call_args_list))
+
     def test_rejects_mutable_image_tag(self):
         data = release()
         data['images']['identity'] = 'example/identity:latest'

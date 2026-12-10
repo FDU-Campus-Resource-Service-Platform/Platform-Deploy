@@ -4,16 +4,11 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
-      SPRING_PROFILES_ACTIVE: ${ENVIRONMENT:?ENVIRONMENT required}
+      SPRING_PROFILES_ACTIVE: prod
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
       NACOS_PASSWORD: ${NACOS_PASSWORD:?NACOS_PASSWORD must be set}
       NACOS_NAMESPACE: ''
-      NACOS_CONFIG_ENABLED: 'true'
-      NACOS_DISCOVERY_ENABLED: 'true'
-      NACOS_DISCOVERY_REGISTER_ENABLED: 'true'
-      MYSQL_SERVER_ADDR: mysql:3306
-      IDENTITY_SERVICE_URL: http://apisix:9080
     expose:
     - '18084'
     networks:
@@ -34,16 +29,11 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
-      SPRING_PROFILES_ACTIVE: ${ENVIRONMENT:?ENVIRONMENT required}
+      SPRING_PROFILES_ACTIVE: prod
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
       NACOS_PASSWORD: ${NACOS_PASSWORD:?NACOS_PASSWORD must be set}
       NACOS_NAMESPACE: ''
-      NACOS_CONFIG_ENABLED: 'true'
-      NACOS_DISCOVERY_ENABLED: 'true'
-      NACOS_DISCOVERY_REGISTER_ENABLED: 'true'
-      MYSQL_SERVER_ADDR: mysql:3306
-      IDENTITY_SERVICE_URL: http://apisix:9080
     expose:
     - '18085'
     networks:
@@ -64,16 +54,11 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
-      SPRING_PROFILES_ACTIVE: ${ENVIRONMENT:?ENVIRONMENT required}
+      SPRING_PROFILES_ACTIVE: prod
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
       NACOS_PASSWORD: ${NACOS_PASSWORD:?NACOS_PASSWORD must be set}
       NACOS_NAMESPACE: ''
-      NACOS_CONFIG_ENABLED: 'true'
-      NACOS_DISCOVERY_ENABLED: 'true'
-      NACOS_DISCOVERY_REGISTER_ENABLED: 'true'
-      MYSQL_SERVER_ADDR: mysql:3306
-      IDENTITY_SERVICE_URL: http://apisix:9080
     expose:
     - '18086'
     networks:
