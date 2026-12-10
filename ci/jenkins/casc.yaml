@@ -1,0 +1,48 @@
+jenkins:
+  systemMessage: "PlatformCloud CI/CD — managed by Platform-Deploy"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${JENKINS_ADMIN_PASSWORD}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: PLATFORM_REGISTRY
+            value: ${PLATFORM_REGISTRY}
+          - key: JAVA_IMAGE
+            value: ${JAVA_IMAGE}
+security:
+  globalJobDslSecurityConfiguration:
+    useScriptSecurity: false
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              id: platform-registry
+              scope: GLOBAL
+              username: ${REGISTRY_USER}
+              password: ${REGISTRY_PASSWORD}
+          - basicSSHUserPrivateKey:
+              id: platform-dev-ssh
+              scope: GLOBAL
+              username: root
+              privateKeySource:
+                directEntry:
+                  privateKey: ${readFile:/run/platform-ci/dev.key}
+          - usernamePassword:
+              id: jenkins-artifact-reader
+              scope: GLOBAL
+              username: admin
+              password: ${JENKINS_ADMIN_PASSWORD}
+unclassified:
+  location:
+    url: ${JENKINS_URL}
+jobs:
+  - file: /var/jenkins_home/jobs.groovy

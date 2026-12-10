@@ -1,0 +1,23 @@
+name: Deployment configuration CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - name: Validate all environments
+        env:
+          IDENTITY_IMAGE: example.test/identity:test
+          RESOURCE_IMAGE: example.test/resource:test
+          SUPPORT_IMAGE: example.test/support:test
+        run: |
+          for environment in dev test prod; do
+            docker compose --env-file environments/$environment/env.example -f docker-compose-middleware.yml config --quiet
+            docker compose --env-file environments/$environment/env.example -f docker-compose-app.yml config --quiet
+          done

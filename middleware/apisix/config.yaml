@@ -1,0 +1,55 @@
+apisix:
+  node_listen: 9080
+  enable_ipv6: false
+  custom_lua_shared_dict:
+    discovery: 10m
+
+deployment:
+  role: traditional
+  role_traditional:
+    config_provider: etcd
+  etcd:
+    host:
+      - "http://etcd:2379"
+    prefix: "/apisix"
+    user: "root"
+    password: "@@APISIX_ETCD_PASSWORD@@"
+    timeout: 10
+  admin:
+    admin_key_required: true
+    admin_listen:
+      ip: 0.0.0.0
+      port: 9180
+    allow_admin:
+      - 172.30.0.0/24
+      - 127.0.0.0/8
+    admin_key:
+      - name: platformcloud-dev
+        key: "@@APISIX_ADMIN_KEY@@"
+        role: admin
+
+discovery:
+  nacos:
+    host:
+      - "http://@@NACOS_USERNAME@@:@@NACOS_PASSWORD@@@nacos:8848"
+    prefix: "/nacos/v1/"
+    namespace_id: public
+    group_name: DEFAULT_GROUP
+    fetch_interval: 10
+    weight: 100
+    timeout:
+      connect: 2000
+      send: 2000
+      read: 5000
+
+plugins:
+  - cors
+  - prometheus
+  - serverless-pre-function
+
+nginx_config:
+  error_log: /dev/stderr
+  error_log_level: warn
+  access_log: /dev/stdout
+  http:
+    access_log: /dev/stdout

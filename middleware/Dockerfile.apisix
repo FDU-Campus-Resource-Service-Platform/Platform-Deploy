@@ -1,0 +1,13 @@
+FROM docker.m.daocloud.io/apache/apisix:3.8.0-debian
+USER root
+COPY apisix/nacos_patched.lua /usr/local/apisix/apisix/discovery/nacos/init.lua
+COPY apisix/config.yaml /opt/platformcloud/config.yaml.template
+COPY apisix/entrypoint.sh /opt/platformcloud/entrypoint.sh
+RUN chmod 0555 /opt/platformcloud/entrypoint.sh && \
+    cp /docker-entrypoint.sh /opt/platformcloud/docker-entrypoint.sh && \
+    chmod 0555 /opt/platformcloud/docker-entrypoint.sh && \
+    mkdir -p /var/log/platformcloud-apisix && \
+    chown -R apisix:apisix /var/log/platformcloud-apisix && \
+    chmod 0755 /var/log/platformcloud-apisix
+ENTRYPOINT ["/opt/platformcloud/entrypoint.sh"]
+USER apisix

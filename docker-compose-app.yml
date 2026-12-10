@@ -1,0 +1,128 @@
+services:
+  platform-identity-service:
+    image: ${IDENTITY_IMAGE:?IDENTITY_IMAGE required}
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: ${ENVIRONMENT:?ENVIRONMENT required}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?NACOS_PASSWORD must be set}
+      NACOS_NAMESPACE: ''
+      NACOS_CONFIG_ENABLED: 'true'
+      NACOS_DISCOVERY_ENABLED: 'true'
+      NACOS_DISCOVERY_REGISTER_ENABLED: 'true'
+      MYSQL_SERVER_ADDR: mysql:3306
+      IDENTITY_SERVICE_URL: http://apisix:9080
+    expose:
+    - '18084'
+    networks:
+    - app
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -ec
+      - 'exec 3<>/dev/tcp/127.0.0.1/18084; printf "GET /actuator/health HTTP/1.0\r\nHost:
+        localhost\r\nConnection: close\r\n\r\n" >&3; cat <&3 | grep -q ''"status":"UP"'''
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+  platform-resource-service:
+    image: ${RESOURCE_IMAGE:?RESOURCE_IMAGE required}
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: ${ENVIRONMENT:?ENVIRONMENT required}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?NACOS_PASSWORD must be set}
+      NACOS_NAMESPACE: ''
+      NACOS_CONFIG_ENABLED: 'true'
+      NACOS_DISCOVERY_ENABLED: 'true'
+      NACOS_DISCOVERY_REGISTER_ENABLED: 'true'
+      MYSQL_SERVER_ADDR: mysql:3306
+      IDENTITY_SERVICE_URL: http://apisix:9080
+    expose:
+    - '18085'
+    networks:
+    - app
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -ec
+      - 'exec 3<>/dev/tcp/127.0.0.1/18085; printf "GET /actuator/health HTTP/1.0\r\nHost:
+        localhost\r\nConnection: close\r\n\r\n" >&3; cat <&3 | grep -q ''"status":"UP"'''
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+  platform-support-service:
+    image: ${SUPPORT_IMAGE:?SUPPORT_IMAGE required}
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: ${ENVIRONMENT:?ENVIRONMENT required}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?NACOS_PASSWORD must be set}
+      NACOS_NAMESPACE: ''
+      NACOS_CONFIG_ENABLED: 'true'
+      NACOS_DISCOVERY_ENABLED: 'true'
+      NACOS_DISCOVERY_REGISTER_ENABLED: 'true'
+      MYSQL_SERVER_ADDR: mysql:3306
+      IDENTITY_SERVICE_URL: http://apisix:9080
+    expose:
+    - '18086'
+    networks:
+    - app
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -ec
+      - 'exec 3<>/dev/tcp/127.0.0.1/18086; printf "GET /actuator/health HTTP/1.0\r\nHost:
+        localhost\r\nConnection: close\r\n\r\n" >&3; cat <&3 | grep -q ''"status":"UP"'''
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+  platform-seat-service:
+    image: ${SEAT_IMAGE:-platformcloud/platform-seat-service:unreleased}
+    profiles:
+    - business
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    expose:
+    - '18081'
+    networks:
+    - app
+  platform-classroom-service:
+    image: ${CLASSROOM_IMAGE:-platformcloud/platform-classroom-service:unreleased}
+    profiles:
+    - business
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    expose:
+    - '18082'
+    networks:
+    - app
+  platform-maintenance-service:
+    image: ${MAINTENANCE_IMAGE:-platformcloud/platform-maintenance-service:unreleased}
+    profiles:
+    - business
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    expose:
+    - '18083'
+    networks:
+    - app
+networks:
+  app:
+    external: true
+    name: platformcloud-${ENVIRONMENT}_app

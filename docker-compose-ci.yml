@@ -1,0 +1,40 @@
+services:
+  registry:
+    image: docker.m.daocloud.io/library/registry:2.8.3
+    restart: unless-stopped
+    ports: ["15000:5000"]
+    environment:
+      REGISTRY_AUTH: htpasswd
+      REGISTRY_AUTH_HTPASSWD_REALM: Platform Registry
+      REGISTRY_AUTH_HTPASSWD_PATH: /auth/htpasswd
+      REGISTRY_HTTP_SECRET: ${REGISTRY_HTTP_SECRET:?REGISTRY_HTTP_SECRET required}
+      REGISTRY_HTTP_TLS_CERTIFICATE: /auth/registry.crt
+      REGISTRY_HTTP_TLS_KEY: /auth/registry.key
+    volumes:
+      - /srv/platformcloud/ci/registry:/var/lib/registry
+      - /etc/platformcloud/registry-auth:/auth:ro
+  jenkins:
+    image: platformcloud/jenkins:2.541.3
+    build:
+      context: ./ci/jenkins
+    restart: unless-stopped
+    user: root
+    ports: ["18080:8080"]
+    mem_limit: 1536m
+    entrypoint: ["sh", "-c", "update-ca-certificates >/dev/null && exec /usr/bin/tini -- /usr/local/bin/jenkins.sh"]
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Xms256m -Xmx768m
+      CASC_JENKINS_CONFIG: /var/jenkins_home/casc.yaml
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?JENKINS_ADMIN_PASSWORD required}
+      JENKINS_URL: http://113.44.243.40:18080/
+      PLATFORM_REGISTRY: ${PLATFORM_REGISTRY:-113.44.243.40:15000}
+      JAVA_IMAGE: ${JAVA_IMAGE:-docker.m.daocloud.io/library/eclipse-temurin:21-jre}
+      REGISTRY_USER: ${REGISTRY_USER:-platform}
+      REGISTRY_PASSWORD: ${REGISTRY_PASSWORD:?REGISTRY_PASSWORD required}
+    volumes:
+      - /srv/platformcloud/ci/jenkins:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./ci/jenkins/casc.yaml:/var/jenkins_home/casc.yaml:ro
+      - ./ci/jenkins/jobs.groovy:/var/jenkins_home/jobs.groovy:ro
+      - /etc/platformcloud/ci:/run/platform-ci:ro
+      - /etc/platformcloud/registry-auth/ca.crt:/usr/local/share/ca-certificates/platform-registry.crt:ro

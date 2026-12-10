@@ -1,0 +1,67 @@
+# Platform-Deploy · 校园资源平台底座
+
+后端 [PlatformCloud](https://github.com/FDU-Campus-Resource-Service-Platform/PlatformCloud)，前端 [PlatformView](https://github.com/FDU-Campus-Resource-Service-Platform/PlatformView)。本仓库统一维护环境与部署，不包含业务实现。
+
+| 路径 | 内容 |
+| --- | --- |
+| `docker-compose-middleware.yml` | MySQL、Redis、MongoDB、Nacos、etcd、APISIX、Dashboard |
+| `docker-compose-app.yml` | 三个 D 服务；M1/M2/M3 预留在 `business` profile，默认不部署 |
+| `environments/{dev,test,prod}/env.example` | 三环境地址、数据目录和凭证字段示例 |
+| `nacos/configs/` | 各服务应用配置模板，真实数据库密码和内部 Token 发布到 Nacos |
+| `middleware/apisix/` | Nacos discovery 补丁、DEV 开发者隔离 |
+| `docker-compose-ci.yml`、`ci/jenkins/` | DEV Jenkins、镜像仓库、JCasC 与任务初始化 |
+| `scripts/deploy.py` | 初始化、Nacos、网关、发布、回退、版本查询 |
+| `docs/` | 架构、开发和操作说明；历史设计仅供追溯 |
+
+## 团队日常使用
+
+团队开发 M1/M2/M3，通常只需要拉后端和前端仓库。后端 `.env` 提供 DEV Nacos 的引导地址与凭证，应用数据库配置从 Nacos 获取。个人服务需要接收带 `X-Developer` 的流量时设置本机 `dev.properties`，并先确认服务器可以连接该电脑公布的端口。普通前端使用 DEV 上公共 D 实例。
+
+DEV 网关：`http://113.44.243.40/`；Nacos：`http://113.44.243.40:8848/nacos`；Dashboard：`http://113.44.243.40:9000`；1Panel：`http://113.44.243.40:31630/6a64edb37a`。MySQL 公网端口 `13306` 映射容器 `3306`，Redis `6379`，MongoDB `27017`。账号由管理员分发，不在 Git 中。Jenkins 使用 `http://113.44.243.40:18080`，镜像仓库 `113.44.243.40:15000`；新端口需云安全组放行。
+
+## 初始化一个环境
+
+需要 Linux、Docker Engine/Compose、Python 3.10+、Git。`test` 和 `prod` 的服务器初始化必须在目标机明确执行；模板存在不代表已经部署。
+
+```bash
+cp environments/dev/env.example environments/dev/.env
+# 填写实际凭证，Nacos auth token 应是至少 32 字节密钥的 Base64。
+python3 scripts/deploy.py --env dev middleware-up --build
+# 等待中间件健康后，首次调整 Nacos 管理账号密码并把新密码写回 .env。
+python3 scripts/deploy.py --env dev database-init
+python3 scripts/deploy.py --env dev nacos-publish
+python3 scripts/deploy.py --env dev gateway-apply
+```
+
+所有持久化数据位于对应环境的 `/srv/platformcloud/<env>`。已有 DEV 的迁移保留原数据目录与 Compose project 名称；应用和中间件分开管理，不使用 `--remove-orphans` 删除另一份 Compose 管理的服务。
+
+## 构建、发布和回退
+
+1. Jenkins `PlatformCloud` 任务选择 Git 分支/提交，运行完整 Maven 测试，构建统一 Dockerfile 的三个 D 镜像并推送到认证镜像仓库。
+2. 任务归档 `release.json`，包含后端完整 Git commit 和三个固定镜像 digest。勾选 `DEPLOY_DEV` 可调用发布任务。
+3. Jenkins `Platform-Deploy` 选择目标环境与该归档 URL。DEV 自动执行；PROD 在发布阶段确认。TEST/PROD 需要先初始化服务器、安装镜像仓库访问设置、配置对应 SSH 凭据。
+4. 发布脚本先拉取所有镜像，再更新应用并检查健康状态。成功保存 `.runtime/<env>/current.json` 和 `previous.json`；失败且有上一版时恢复其应用镜像。
+
+```bash
+python3 scripts/deploy.py --env dev deploy --release releases/approved.json
+python3 scripts/deploy.py --env dev status
+python3 scripts/deploy.py --env dev rollback
+```
+
+同一份 `release.json` 依次进入 DEV、TEST、PROD。业务数据库相互独立。Flyway 在应用启动时更新表结构，应用镜像回退不会自动撤销数据库变更，因此迁移需兼容上一版。正式环境建议定期备份数据库及 Nacos/etcd，恢复操作在离线副本演练后再执行。
+
+## Git 内容与真实配置
+
+提交 Compose、Dockerfile、Jenkinsfile、模板和脚本；不提交 `.env`、密钥、运行日志、容器数据和生成镜像。后端运行所需数据库密码和内部 Token 存在各环境 Nacos；Nacos 自身和中间件启动凭证在服务器环境文件中。发布模板时通过脚本写入 Nacos 并回读核对，脚本不输出真实配置。
+
+镜像仓库采用带认证 HTTPS，团队 CA 公钥为 `ci/registry-ca.crt`。每台目标机把该文件安装到 `/etc/docker/certs.d/113.44.243.40:15000/ca.crt`，再执行 `docker login 113.44.243.40:15000`。Jenkins 镜像构建使用宿主 Docker daemon，访问 registry 的客户端同时信任该证书。证书私钥只保存在 DEV 服务器 `/etc/platformcloud/registry-auth/`；Docker API 不开放 TCP。
+
+## 验证
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 scripts/deploy.py --help
+docker compose --env-file environments/dev/env.example -f docker-compose-middleware.yml config --quiet
+```
+
+应用 Compose 校验还需提供 `IDENTITY_IMAGE`、`RESOURCE_IMAGE`、`SUPPORT_IMAGE`；发布脚本由 release 自动注入。环境状态和验收记录见 `docs/verification.md`。

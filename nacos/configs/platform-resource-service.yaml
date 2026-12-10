@@ -1,0 +1,17 @@
+# Nacos console namespace: public (default namespace ID is empty)
+# Nacos group: DEFAULT_GROUP
+# Data ID: platform-resource-service.yaml
+# Password placeholder is rendered from ignored environment .env before Nacos import.
+server:
+  port: ${RESOURCE_SERVER_PORT:18085}
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_SERVER_ADDR:mysql:3306}/platform_resource?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${PLATFORM_DB_PASSWORD}
+identity:
+  service-url: ${IDENTITY_SERVICE_URL:http://apisix:9080}
+resource:
+  bootstrap-token: ${RESOURCE_BOOTSTRAP_TOKEN}

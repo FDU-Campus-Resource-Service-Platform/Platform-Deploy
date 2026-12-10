@@ -1,0 +1,209 @@
+services:
+  mysql:
+    image: docker.m.daocloud.io/library/mysql:8.0.44
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD required}
+      MYSQL_DATABASE: nacos
+    command:
+    - --character-set-server=utf8mb4
+    - --collation-server=utf8mb4_0900_ai_ci
+    - --innodb-buffer-pool-size=384M
+    - --max-connections=40
+    ports:
+    - ${PUBLIC_BIND_ADDRESS:-0.0.0.0}:13306:3306
+    volumes:
+    - ${DATA_ROOT}/mysql:/var/lib/mysql
+    - ./middleware/mysql/00-nacos-schema.sql:/docker-entrypoint-initdb.d/00-nacos-schema.sql:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - mysqladmin ping -h 127.0.0.1 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 25
+      start_period: 90s
+    networks:
+    - data
+    - app
+  redis:
+    image: docker.m.daocloud.io/library/redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+      TZ: Asia/Shanghai
+    command:
+    - sh
+    - -c
+    - exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --maxmemory
+      256mb --maxmemory-policy allkeys-lru
+    ports:
+    - ${PUBLIC_BIND_ADDRESS:-0.0.0.0}:6379:6379
+    volumes:
+    - ${DATA_ROOT}/redis:/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - redis-cli -a "$${REDIS_PASSWORD}" ping 2>/dev/null | grep -q PONG
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+    - data
+    - app
+  mongodb:
+    image: docker.m.daocloud.io/library/mongo:7.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD must
+        be set}
+      TZ: Asia/Shanghai
+    command:
+    - mongod
+    - --wiredTigerCacheSizeGB
+    - '0.5'
+    ports:
+    - ${PUBLIC_BIND_ADDRESS:-0.0.0.0}:27017:27017
+    volumes:
+    - ${DATA_ROOT}/mongodb:/data/db
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - mongosh --quiet --username "$${MONGO_INITDB_ROOT_USERNAME}" --password "$${MONGO_INITDB_ROOT_PASSWORD}"
+        --authenticationDatabase admin --eval 'db.adminCommand("ping").ok' | grep
+        -q 1
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    networks:
+    - data
+    - app
+  nacos:
+    image: docker.m.daocloud.io/nacos/nacos-server:v2.3.2
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: 'true'
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:-}
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:-platformcloud}
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:-platformcloud}
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: mysql
+      MYSQL_SERVICE_PORT: 3306
+      MYSQL_SERVICE_DB_NAME: nacos
+      MYSQL_SERVICE_USER: root
+      MYSQL_SERVICE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD required}
+      MYSQL_SERVICE_DB_PARAM: characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useUnicode=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      JVM_XMN: 128m
+      TZ: Asia/Shanghai
+    ports:
+    - ${PUBLIC_BIND_ADDRESS:-0.0.0.0}:8848:8848
+    - ${PUBLIC_BIND_ADDRESS:-0.0.0.0}:9848:9848
+    volumes:
+    - ${DATA_ROOT}/nacos/logs:/home/nacos/logs
+    - ${DATA_ROOT}/nacos/data:/home/nacos/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS http://127.0.0.1:8848/nacos/v1/console/health/readiness >/dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 40
+      start_period: 150s
+    networks:
+    - data
+    - app
+  etcd:
+    image: docker.m.daocloud.io/bitnamilegacy/etcd:3.5.21
+    restart: unless-stopped
+    environment:
+      ALLOW_NONE_AUTHENTICATION: 'no'
+      ETCD_ROOT_PASSWORD: ${ETCD_ROOT_PASSWORD:?ETCD_ROOT_PASSWORD required}
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd:2379
+      ETCD_AUTO_COMPACTION_MODE: periodic
+      ETCD_AUTO_COMPACTION_RETENTION: 24h
+      ETCD_SNAPSHOT_COUNT: 10000
+      TZ: Asia/Shanghai
+    volumes:
+    - ${DATA_ROOT}/etcd:/bitnami/etcd-data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - /opt/bitnami/etcd/bin/etcdctl --endpoints=http://127.0.0.1:2379 --user=root:$${ETCD_ROOT_PASSWORD}
+        endpoint health
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks:
+    - app
+  apisix:
+    image: platformcloud/apisix:3.8.0-dev
+    build:
+      context: ./middleware
+      dockerfile: Dockerfile.apisix
+    restart: unless-stopped
+    user: root
+    depends_on:
+      etcd:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      APISIX_ETCD_PASSWORD: ${ETCD_ROOT_PASSWORD:?ETCD_ROOT_PASSWORD required}
+      APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?APISIX_ADMIN_KEY required}
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?NACOS_PASSWORD required}
+    ports:
+    - ${PUBLIC_BIND_ADDRESS:-0.0.0.0}:80:9080
+    - 127.0.0.1:19080:9080
+    - 127.0.0.1:19180:9180
+    volumes:
+    - ${DATA_ROOT}/apisix/logs:/var/log/platformcloud-apisix
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - nginx -t -q
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+    networks:
+    - app
+  apisix-dashboard:
+    image: docker.m.daocloud.io/apache/apisix-dashboard:3.0.1-alpine
+    restart: unless-stopped
+    depends_on:
+      etcd:
+        condition: service_healthy
+    ports:
+    - ${PUBLIC_BIND_ADDRESS:-0.0.0.0}:9000:9000
+    volumes:
+    - ./middleware/apisix-dashboard/conf.yaml.template:/tmp/conf.yaml:ro
+    entrypoint:
+    - /bin/sh
+    - -c
+    - "sed -e 's|$${ETCD_ROOT_PASSWORD}|${ETCD_ROOT_PASSWORD:?ETCD_ROOT_PASSWORD required}|g' \\\n   \
+      \ -e 's|$${APISIX_DASHBOARD_USER}|${APISIX_DASHBOARD_USER:-admin}|g' \\\n  \
+      \  -e 's|$${APISIX_DASHBOARD_PASSWORD}|${APISIX_DASHBOARD_PASSWORD:?APISIX_DASHBOARD_PASSWORD required}|g'\
+      \ \\\n    -e 's|$${APISIX_DASHBOARD_SECRET}|${APISIX_DASHBOARD_SECRET:?APISIX_DASHBOARD_SECRET required}|g'\
+      \ \\\n    /tmp/conf.yaml > /usr/local/apisix-dashboard/conf/conf.yaml\nexec\
+      \ /usr/local/apisix-dashboard/manager-api -p /usr/local/apisix-dashboard/\n"
+    networks:
+    - app
+networks:
+  data:
+    internal: true
+  app:
+    ipam:
+      config:
+      - subnet: 172.30.0.0/24

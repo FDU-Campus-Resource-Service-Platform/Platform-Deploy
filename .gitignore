@@ -1,0 +1,12 @@
+.env
+**/.env
+**/.env.*
+!**/env.example
+!ci/registry-ca.crt
+.local/
+.runtime/
+__pycache__/
+*.py[cod]
+*.pem
+*.key
+*.tar
