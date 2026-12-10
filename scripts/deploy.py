@@ -67,15 +67,12 @@ def render_nacos(template, values):
         host = urllib.parse.urlparse(address if '://' in address else 'http://' + address).hostname
         host = values.get('SSH_HOST', host)
         db_address = f'{host}:13306'
-        gateway = f'http://{host}'
     else:
         db_address = 'mysql:3306'
-        gateway = 'http://apisix:9080'
     replacements = {
         **values,
         'PLATFORM_DB_PASSWORD': values['MYSQL_ROOT_PASSWORD'],
         'JDBC_URL': f'jdbc:mysql://{db_address}/platform_{service}?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai',
-        'GATEWAY_URL': gateway,
     }
 
     def replace(match):
@@ -249,7 +246,7 @@ def main():
         elif args.command == 'database-init': platform.bootstrap_databases()
         elif args.command == 'nacos-publish': platform.publish_nacos(args.override)
         elif args.command == 'gateway-apply':
-            subprocess.run([sys.executable,str(ROOT/'scripts/configure-apisix.py')],env={**platform.env,'APISIX_ADMIN_BASE':'http://127.0.0.1:19180/apisix/admin/routes', 'DEVELOPER_ISOLATION_ENABLED':str(args.env=='dev').lower()},check=True)
+            subprocess.run([sys.executable,str(ROOT/'scripts/configure-apisix.py')],env={**platform.env,'APISIX_ADMIN_BASE':'http://127.0.0.1:19180/apisix/admin/routes'},check=True)
         elif args.command in ('deploy', 'rollback'):
             # 发布在 Linux 目标机执行，跨 Jenkins 和手工命令共用同一环境锁。
             import fcntl

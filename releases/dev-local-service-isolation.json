@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "backendCommit": "a67d12e060af99d6138a0ffd0392301869b77368",
+  "createdAt": "2026-12-10T09:45:41.752304+00:00",
+  "images": {
+    "identity": "registry.113.44.243.40.sslip.io:15000/platform-identity-service@sha256:7fb958fa29b7d096637666a430394633a412eb50cc8fd05aa3626bbcb9ea4e7b",
+    "resource": "registry.113.44.243.40.sslip.io:15000/platform-resource-service@sha256:7b5a08bd3c6201adeef53e8955a32b93255b7df4048032530562e3cff00a8903",
+    "support": "registry.113.44.243.40.sslip.io:15000/platform-support-service@sha256:b3ab8b77c91c3613f697653fde3c57415d1e0d1365ad4db99e9c95e502ea95d5"
+  }
+}

@@ -13,7 +13,5 @@ spring:
     url: ${JDBC_URL}
     username: root
     password: ${PLATFORM_DB_PASSWORD}
-identity:
-  service-url: ${GATEWAY_URL}
 resource:
   bootstrap-token: ${RESOURCE_BOOTSTRAP_TOKEN}

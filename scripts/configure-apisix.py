@@ -1,4 +1,4 @@
-"""创建当前环境的 Nacos 服务路由；个人实例隔离仅用于 DEV。"""
+"""创建当前环境的 Nacos 服务路由；网关始终只选择服务器公共实例。"""
 
 import json
 import os
@@ -72,8 +72,6 @@ def request_route(route_id: str, paths: tuple[str, ...], service: str) -> None:
             },
         },
     }
-    if os.environ.get("DEVELOPER_ISOLATION_ENABLED", "false") != "true":
-        body.pop("plugins", None)
     payload = json.dumps(body, separators=(",", ":")).encode("utf-8")
     request = urllib.request.Request(
         f"{ADMIN_BASE}/{route_id}",
@@ -93,8 +91,8 @@ def request_route(route_id: str, paths: tuple[str, ...], service: str) -> None:
     route_value = actual.get("value", actual)
     function = route_value.get("plugins", {}).get("serverless-pre-function", {})
     configured_functions = function.get("functions", [])
-    if os.environ.get("DEVELOPER_ISOLATION_ENABLED") == "true" and not any("DeveloperIsolation" in item for item in configured_functions):
-        raise RuntimeError(f"APISIX route {route_id} did not retain developer isolation plugin")
+    if DEVELOPER_ISOLATION_FUNCTION not in configured_functions:
+        raise RuntimeError(f"APISIX route {route_id} did not retain server instance filtering")
 
 
 def main() -> int:
@@ -116,7 +114,7 @@ def main() -> int:
                 with urllib.request.urlopen(request, timeout=10) as response:
                     if response.status not in (200, 201):
                         raise RuntimeError('APISIX rejected Jenkins route')
-            print(f"Configured and verified {len(ROUTES)} {ENVIRONMENT} APISIX routes; developer isolation: {os.environ.get('DEVELOPER_ISOLATION_ENABLED', 'false')}.")
+            print(f"Configured and verified {len(ROUTES)} {ENVIRONMENT} APISIX routes; server instances only.")
             return 0
         except (OSError, urllib.error.URLError, urllib.error.HTTPError) as error:
             if attempt == 29:

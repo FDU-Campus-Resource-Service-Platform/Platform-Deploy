@@ -1,11 +1,7 @@
--- Select the matching developer's Nacos instances, or the shared DEV baseline.
+-- 网关只访问服务器公共实例；个人实例仅供开发者本机微服务直连。
 return function(conf, ctx)
     local core = require("apisix.core")
     local nacos = require("apisix.discovery.nacos")
-    local developer = core.request.header(ctx, "X-Developer")
-    if developer and not ngx.re.match(developer, [[^[A-Za-z0-9._-]{1,64}$]], "jo") then
-        developer = nil
-    end
 
     local route = ctx.matched_route
     local upstream = route and route.value and route.value.upstream
@@ -24,33 +20,19 @@ return function(conf, ctx)
     end
 
     local baseline = {}
-    local developer_instances = {}
     for _, instance in ipairs(instances) do
         local instance_developer = instance.metadata and instance.metadata.developer
         if not instance_developer or instance_developer == "" then
             core.table.insert(baseline, instance)
-        elseif developer and instance_developer == developer then
-            core.table.insert(developer_instances, instance)
         end
     end
 
-    local selected = baseline
-    local gray_hit = false
-    local gray_target = "baseline"
-    if developer and #developer_instances > 0 then
-        selected = developer_instances
-        gray_hit = true
-        gray_target = developer
-    elseif developer then
-        core.log.warn("[DeveloperIsolation] No instance for ", developer, "; using DEV baseline")
-    end
+    core.response.set_header("X-Development-Gray-Hit", "false")
+    core.response.set_header("X-Development-Gray-Target", "baseline")
 
-    core.response.set_header("X-Development-Gray-Hit", tostring(gray_hit))
-    core.response.set_header("X-Development-Gray-Target", gray_target)
-
-    if #selected == 0 then
+    if #baseline == 0 then
         return core.response.exit(503, {
-            message = "No matching developer or DEV baseline instance",
+            message = "No server instance is available",
             service = service_name,
         })
     end
@@ -59,7 +41,7 @@ return function(conf, ctx)
     selected_upstream.discovery_type = nil
     selected_upstream.service_name = nil
     selected_upstream.nodes = {}
-    for _, instance in ipairs(selected) do
+    for _, instance in ipairs(baseline) do
         core.table.insert(selected_upstream.nodes, {
             host = instance.host or instance.ip,
             port = instance.port,
