@@ -21,16 +21,14 @@ class ReleaseTest(unittest.TestCase):
                   'MYSQL_ROOT_PASSWORD': 'test-db-secret', 'IDENTITY_BOOTSTRAP_PASSWORD': 'test-admin-secret',
                   'IDENTITY_BOOTSTRAP_TOKEN': 'test-bootstrap', 'IDENTITY_INTERNAL_TOKEN': 'test-identity-token',
                   'RESOURCE_BOOTSTRAP_TOKEN': 'test-resource-token', 'SUPPORT_INTERNAL_TOKEN': 'test-support-token'}
-        for profile, db, gateway in [('dev', '113.44.243.40:13306', 'http://113.44.243.40'),
-                                     ('prod', 'mysql:3306', 'http://apisix:9080')]:
+        for profile, db in [('dev', '113.44.243.40:13306'), ('prod', 'mysql:3306')]:
             for service in module.SERVICES:
                 template = module.ROOT/'nacos/configs'/f'platform-{service}-service-{profile}.yaml'
                 content = module.render_nacos(template, values)
                 self.assertNotIn('${', content)
                 self.assertIn(f'jdbc:mysql://{db}/platform_{service}', content)
                 self.assertIn('"test-db-secret"', content)
-                if service != 'identity':
-                    self.assertIn(f'"{gateway}"', content)
+                self.assertNotIn('service-url', content)
 
     def test_nacos_seed_preserves_existing_console_configuration(self):
         platform = object.__new__(module.Platform)
